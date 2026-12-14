@@ -18,105 +18,75 @@ const pad = n => String(n).padStart(2, '0');
 const due = d => d === '选做' ? '选做' : d.replace('.', ' 月 ') + ' 日截止';
 const heading = text => `<h2>${emblem(page)}${text}</h2>`;
 
-function weekDetails(w) {
-  const readings = (w.more || []).map(([text, path]) =>
-    external(resource(path), text + icon(path.endsWith('.zip') ? 'download' : 'out'))).join('');
+function weekReadings(w) {
+  const book = w.book ? `<span class="book">${icon('book')}${w.book}</span>` : '';
+  const links = (w.more || []).map(([text, path]) =>
+    external(resource(path), text + icon(path.endsWith('.zip') ? 'download' : 'out'))
+  ).join('');
+  return book + links;
+}
+
+function weekTasks(w) {
   const tasks = [];
-  if (w.hw) {
-    const [name, date] = course.homework[w.hw-1];
-    tasks.push(external(hw(w.hw), `作业 ${w.hw} · ${name}（${due(date)}）`+icon('out')));
+  function add(url, label, symbol, color, [name, date]) {
+    const chip = external(url, icon(symbol) + label, 'chip ' + color, label + ' · ' + name);
+    const deadline = date === '选做' ? date : date + ' 截止';
+    tasks.push(`<div>${chip}<span>${deadline}</span></div>`);
   }
-  if (w.project != null) {
-    const [name, date] = course.projects[w.project];
-    tasks.push(external(project(w.project), `实验 ${w.project} · ${name}（${due(date)}）`+icon('out')));
-  }
-  const group = (label, items) => items ? `<div><strong>${label}</strong><div>${items}</div></div>` : '';
-  return group('教材章节', w.book) + group('拓展资料', readings) + group('本周任务', tasks.join(''));
+  if (w.hw) add(hw(w.hw), '作业 ' + w.hw, 'file', 'purple', course.homework[w.hw-1]);
+  if (w.project != null) add(project(w.project), '实验 ' + w.project, 'code', 'green', course.projects[w.project]);
+  return tasks.join('');
 }
 
 function weekRow(w, i) {
-  const num = pad(i+1);
-  const info = `<div class="week">第 ${num} 周</div><div class="date">${w.date}</div>`;
+  const info = `<div class="when"><div class="week">第 ${pad(i+1)} 周</div><div class="date">${w.date}</div></div>`;
   if (w.break) return `<li class="week-block holiday"><div class="grid">${info}<div>${w.break}</div></div></li>`;
-  const details = weekDetails(w);
-  const tasks = [];
-  if (w.hw) tasks.push(external(hw(w.hw), icon('file')+'作业 '+w.hw,'chip purple', '作业 '+w.hw+' · '+course.homework[w.hw-1][0]));
-  if (w.project != null) tasks.push(external(project(w.project),icon('code')+'实验 '+w.project,'chip green', '实验 '+w.project+' · '+course.projects[w.project][0]));
+  const dash = '<span class="dash">—</span>';
   const lectures = w.lectures.map(([n, name, en]) =>
     `<div class="lecture"><div><strong>${name}</strong><span lang="en">${en}</span></div>`+
     external(slide(n),icon('slides')+'课件','chip blue',`第 ${n} 讲 · ${name}（PDF）`)+'</div>').join('');
   return `<li class="week-block">
-    <div class="grid${details ? ' interactive' : ''}">
+    <div class="grid">
       ${info}
       <div class="lectures">${lectures}</div>
-      <div class="tasks">${tasks.join('') || '<span class="dash">—</span>'}</div>
-      ${details ? `<button class="toggle" type="button" aria-expanded="false" aria-controls="week-${num}" aria-label="第 ${i+1} 周阅读材料与任务">${icon('down')}</button>` : ''}
+      <div class="readings" role="group" aria-label="教材与拓展阅读">${weekReadings(w) || dash}</div>
+      <div class="tasks">${weekTasks(w) || dash}</div>
     </div>
-    ${details ? `<div class="week-details" id="week-${num}" hidden>${details}</div>` : ''}
   </li>`;
 }
 
 function calendar() {
   main.innerHTML = `<div class="section-bar">
     ${heading('课程日历')}
-    <div class="controls">
-      <label class="search">${icon('search')}<input id="query" autocomplete="off" type="search" aria-label="搜索课程、作业、实验或阅读" placeholder="搜索课程、作业…"><kbd>/</kbd></label>
-      <button type="button" id="expand" class="outline"></button>
-    </div>
+    <label class="search">${icon('search')}<input id="query" autocomplete="off" type="search" aria-label="搜索课程、阅读、作业或实验" placeholder="搜索课程、阅读、作业…"><kbd>/</kbd></label>
     </div>
     <div class="paper schedule">
-      <div class="grid columns" aria-hidden="true"><span>周次</span><span>日期</span><span>课程主题</span><span>课程资料</span><span>作业与实验</span></div>
+      <div class="grid columns" aria-hidden="true">
+        <div class="when"><span>周次</span><span>日期</span></div>
+        <span>课程主题</span><span>课件</span><span>教材与拓展阅读</span><span>作业与实验</span>
+      </div>
       <ol>${course.weeks.map(weekRow).join('')}</ol>
       <div id="empty" hidden>没有找到匹配的课程。<button type="button" class="action">清空搜索</button></div>
     </div>
     <span id="result" class="sr" role="status"></span>
-    <div class="notes">点击课程行查看教材章节、拓展阅读与任务详情。日期均为${course.label}学期的教学安排。</div>`;
+    <div class="notes">日期均为${course.label}学期的教学安排。</div>`;
   const rows = [...main.querySelectorAll('.week-block')];
-  const all = $('#expand');
   const search = $('#query');
-  search.placeholder = matchMedia('(max-width:720px)').matches ? '搜索课程' : '搜索课程、作业…';
+  if (matchMedia('(max-width:720px)').matches) search.placeholder = '搜索课程、阅读';
   const compact = s => s.toLowerCase().replace(/[\s.·\/\-]/g, '');
-  const terms = rows.map((row,i) => compact(row.textContent + '第'+(i+1)+'周' + (course.projects[course.weeks[i].project]?.[2] || '')));
-  const toggles = () => rows.filter(row => !row.hidden).map(row => row.querySelector('.toggle')).filter(Boolean);
-  const open = b => b.getAttribute('aria-expanded') === 'true';
-  function sync() {
-    const visible = toggles();
-    all.disabled = !visible.length;
-    all.innerHTML = visible.length && visible.every(open) ? icon('collapse')+'全部收起' : icon('expand')+'全部展开';
-    all.title = all.textContent;
-  }
-  function setOpen(b, value) {
-    b.setAttribute('aria-expanded', value);
-    document.getElementById(b.getAttribute('aria-controls')).hidden = !value;
-  }
-  for (const grid of main.querySelectorAll('.interactive')) {
-    grid.addEventListener('click', e => {
-      if (e.target.closest('a') || (e.detail && window.getSelection().toString())) return;
-      const button = grid.querySelector('.toggle');
-      setOpen(button, !open(button));
-      sync();
-    });
-  }
-  all.onclick = () => {
-    const visible = toggles();
-    const expand = !visible.every(open);
-    visible.forEach(b => setOpen(b, expand));
-    sync();
-  };
+  const terms = rows.map((row, i) => {
+    const w = course.weeks[i];
+    return compact([row.textContent, '第'+(i+1)+'周', course.homework[w.hw-1]?.[0],
+      course.projects[w.project]?.[0], course.projects[w.project]?.[2]].join(' '));
+  });
   search.oninput = () => {
     const q = compact(search.value);
-    rows.forEach((row, i) => {
-      row.hidden = !terms[i].includes(q);
-      const button = row.querySelector('.toggle');
-      if (button && !row.hidden) setOpen(button, !!q);
-    });
+    rows.forEach((row, i) => { row.hidden = !terms[i].includes(q); });
     const count = rows.filter(row => !row.hidden).length;
     $('#result').textContent = '共找到 '+count+' 周课程';
     $('#empty').hidden = !!count;
-    sync();
   };
   $('#empty button').onclick = () => { search.value = ''; search.oninput(); search.focus(); };
-  sync();
 }
 
 function assignments() {
@@ -217,7 +187,6 @@ function render() {
   switcher.setAttribute('aria-label', '切换学期，当前为'+course.label);
   $('#meeting').textContent = course.day+' '+course.time;
   $('#room').textContent = course.room;
-  $('#source').href = resource('index.html');
   list.innerHTML = Object.entries(semesters).map(([key,{label}])=>
     `<a href="?term=${key}#${page}" ${key===term ? 'aria-current="true"' : ''}>${label}${key===term ? icon('check') : ''}</a>`).join('');
   for (const a of links) {
