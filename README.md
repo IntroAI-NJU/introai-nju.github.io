@@ -14,6 +14,8 @@
 
 课程资料来自南大课程网站的 [2026 春季](https://www.lamda.nju.edu.cn/guolz/IntroAI/sp2026/index.html) 和 [2025 秋季](https://www.lamda.nju.edu.cn/guolz/IntroAI/fall2025/index.html)。讲义和实验包主要沿用学校的下载链接。2026 春季第 13、16 讲采用本仓库的课件，2025 秋季第 5、6 讲共用一份课件。两季校园插画以原课程机器人为参考生成。
 
+教师照片来自[郭兰哲个人主页](https://guolz1996.github.io/)，助教照片来自对应学期的课程资料。如需新增成员，请将照片放入 `images/team/`，并在 `data.js` 的 `portraits` 中登记姓名与文件名。
+
 ## 更新
 
 这是静态网站，无需构建。可在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1` 后访问 [本地预览](http://127.0.0.1:8000/)。

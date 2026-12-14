@@ -129,21 +129,54 @@ function assessment() {
 }
 
 function team() {
+  const portrait = name => portraits[name] ?
+    `<button type="button" class="portrait" aria-label="查看${name}的照片" aria-haspopup="dialog">
+       <img src="images/team/${portraits[name]}.webp" alt="${name}">
+     </button>` : '';
   main.innerHTML = `<div class="section-bar">${heading('教学团队')}
     ${external(resource('staff.html'),'成员介绍与联系方式'+icon('out'),'outline')}</div>
     <div class="paper article">
-      <h3>授课教师</h3>
-      <h4 class="teacher">郭兰哲 <small lang="en">Lan-Zhe Guo</small></h4>
-      <p>南京大学智能科学与技术学院</p>
-      <div class="link-line">
-        ${external('https://www.lamda.nju.edu.cn/guolz','教师主页'+icon('out'),'action')}
-        <a class="action" href="mailto:guolz@nju.edu.cn">${icon('mail')}guolz@nju.edu.cn</a>
+      <div class="staff">
+        <section>
+          <h3>授课教师</h3>
+          <div class="instructor">
+            ${portrait('郭兰哲')}
+            <div>
+              <h4>郭兰哲 <small lang="en">Lan-Zhe Guo</small></h4>
+              <p>南京大学智能科学与技术学院</p>
+              <div class="contacts">
+                ${external('https://www.lamda.nju.edu.cn/guolz','教师主页'+icon('out'),'action')}
+                <a class="action" href="mailto:guolz@nju.edu.cn">${icon('mail')}guolz@nju.edu.cn</a>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h3>助教</h3>
+          <ul class="people">${course.assistants.map(name =>
+            `<li>${portrait(name)}<span>${name}</span></li>`).join('')}</ul>
+        </section>
       </div>
-      <h3>助教</h3>
-      <ul class="people">${course.assistants.map(n => '<li>'+n+'</li>').join('')}</ul>
       <h3>答疑与交流</h3>
       <p>每周开放交流时间，欢迎讨论课程、学业和生活中的问题。请提前邮件预约${term==='sp2026'?'线上会议':''}。</p>
-    </div>`;
+    </div>
+    <dialog id="photo-view" aria-labelledby="photo-name">
+      <div><strong id="photo-name"></strong><button type="button" aria-label="关闭照片" autofocus>${icon('close')}</button></div>
+      <img alt="">
+    </dialog>`;
+  const viewer = $('#photo-view');
+  const full = viewer.querySelector('img');
+  for (const button of main.querySelectorAll('.portrait')) {
+    button.onclick = () => {
+      const photo = button.querySelector('img');
+      full.src = photo.src;
+      full.alt = photo.alt;
+      $('#photo-name').textContent = photo.alt;
+      viewer.showModal();
+    };
+  }
+  viewer.querySelector('button').onclick = () => viewer.close();
+  viewer.onclick = e => { if (e.target === viewer) viewer.close(); };
 }
 
 function resources() {

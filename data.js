@@ -277,6 +277,12 @@ const semesters = {
   }
 };
 
+// 两学期共用的照片，文件名对应 images/team/ 中的 WebP 图片。
+const portraits = {
+  '郭兰哲': 'guolz', '陈旸': 'cheny', '尚子乔': 'shangzq', '叶晋': 'yej',
+  '葛凌岳': 'gely', '朱睿': 'zhur', '吴伟铭': 'wuwm'
+};
+
 // 院系课程站托管原始教学资料，这里只列出需要单独设置的学期信息。
 const archive = 'https://www.lamda.nju.edu.cn/guolz/IntroAI/';
 Object.assign(semesters.sp2026, {
