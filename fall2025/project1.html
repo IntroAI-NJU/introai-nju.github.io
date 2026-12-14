@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 1 · 迷宫搜索 · 2025 秋季 · 南京大学人工智能导论</title>
+  <meta name="description" content="实现多种搜索算法，为吃豆人设计启发函数，找到收集食物的路径。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=fall2025#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=fall2025#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 1</span><span>2025 秋季</span><span>2025.09.21 截止</span></div>
+      <h1>迷宫搜索</h1>
+      <p>实现多种搜索算法，为吃豆人设计启发函数，找到收集食物的路径。</p>
+      <div class="downloads"><a class="download" href="files/lab1_stu.zip" download><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg>lab1_stu.zip</a></div>
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">介绍</a>
+<a href="#section-2" class="level-3">你需要编辑的文件</a>
+<a href="#section-3" class="level-3">你或许需要查看的文件</a>
+<a href="#section-4" class="level-3">你无需关心的文件</a>
+<a href="#section-5" class="level-3">熟悉吃豆人</a>
+<a href="#section-6" class="level-2">解决问题</a>
+<a href="#section-7" class="level-3">一个示例：广度优先搜索</a>
+<a href="#section-8" class="level-3">函数解释</a>
+<a href="#section-9" class="level-3">题目1：深度优先搜索</a>
+<a href="#section-10" class="level-3">题目2：一致代价搜索</a>
+<a href="#section-11" class="level-3">题目3：迭代加深的深度优先搜索</a>
+<a href="#section-12" class="level-3">题目4：A*算法</a>
+<a href="#section-13" class="level-3">题目5：启发函数设计</a>
+<a href="#section-14" class="level-2">代码提交与评分</a>
+<a href="#section-15" class="level-2">学术诚信</a>
+<a href="#section-16" class="level-2">致谢</a>
+      </nav>
+      <article>
+
+                    <p><img alt="Pacman in a maze" src="staff/maze.png"></p>
+
+                    <h2 id="section-1">介绍</h2>
+                    <p>在这个项目中，你的吃豆人智能体将在他的迷宫世界中寻找路径，包括到达一个特定的位置，以及有效地收集食物。你需要结合我们课堂所学的知识，实现 depthFirstSearch、uniformCostSearch等通用搜索算法及启发式函数，并将其应用于吃豆人场景。</p>
+
+                    本次作业所需的文件为：<a href="files/lab1_stu.zip">lab1_stu.zip</a>
+                    <h3 id="section-2">你需要编辑的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>search.py</code></td><td>包含所有的搜索算法</td></tr>
+                            <tr><td><code>searchAgents.py</code></td><td>包含所有基于搜索的智能体</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 id="section-3">你或许需要查看的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>pacman.py</code></td><td>运行吃豆人游戏的主文件。这个文件描述了一个Pacman GameState类型</td></tr>
+                            <tr><td><code>game.py</code></td><td>这是吃豆人游戏运行的逻辑。该文件描述了几个支持类型，如AgentState、Agent、Direction和Grid</td></tr>
+                            <tr><td><code>util.py</code></td><td>用于实现搜索算法的有用数据结构</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 id="section-4">你无需关心的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td>graphicsDisplay.py</td><td>Graphics for Pacman</td></tr>
+                            <tr><td>graphicsUtils.py</td><td>Support for Pacman graphics</td></tr>
+                            <tr><td>textDisplay.py</td><td>ASCII graphics for Pacman</td></tr>
+                            <tr><td>ghostAgents.py</td><td>Agents to control ghosts</td></tr>
+                            <tr><td>keyboardAgents.py</td><td>Keyboard interfaces to control Pacman</td></tr>
+                            <tr><td>layout.py</td><td>Code for reading layout files and storing their content</td></tr>
+                            <tr><td>testParser.py</td><td>Parses autograder test and solution files</td></tr>
+                            <tr><td>testClasses.py</td><td>General autograding test classes</td></tr>
+                            <tr><td>searchTestClasses.py</td><td>Project 1 specific autograding test classes</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 id="section-5">熟悉吃豆人</h3>
+                    <p>吃豆人生活在一个明亮的蓝色世界里，有蜿蜒的走廊和美味的圆形食物。在这个世界高效地游走将是吃豆人掌握自己领域的第一步。</p>
+                    <p><code>searchAgents.py</code>中包含了一个最简单的智能体称为GoWestAgent，它在吃豆人世界中无脑地向西走，偶尔可以赢。运行指令如下：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py --layout testMaze --pacman GoWestAgent</code></pre>
+                    </div>
+
+                    <div class="notice">
+                        <p><strong>注意：</strong></p>
+                        <ul>
+                            <li><code>--layout</code>参数指定了一个游戏地形，<code>testMaze</code>是一个笔直的形状。</li>
+                            <li><code>--pacman</code>参数指定了运行何种智能体，<code>GoWestAgent</code>即最简单的智能体。</li>
+                        </ul>
+                    </div>
+
+                    <p>如果地形需要智能体转向，那么GoWestAgent就会卡住，例如：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py --layout tinyMaze --pacman GoWestAgent</code></pre>
+                    </div>
+                    <p>如果智能体卡住，你可以使用组合键Ctrl + C退出程序。</p>
+                    <p>此外，<code>pacman.py</code>支持很多可选参数，你可以列出它所支持的参数，通过运行：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -h</code></pre>
+                    </div>
+
+                    <h2 id="section-6">解决问题</h2>
+                    <p>熟悉完吃豆人世界之后，你需要结合课堂提到的搜索算法及启发函数设计，完成下面的5个问题。</p>
+                    <p>在<code>searchAgents.py</code>文件中，你可以找到SearchAgent这个类，该类负责在吃豆人世界中规划一条路径，并一步一步地执行，它的框架已经被完整地实现了，无需你进行修改。但是规划过程中所需要的<b>搜索算法</b>没有被实现，这正是你要做的事情。请你在<code>search.py</code>中实现以下4种搜索算法。</p>
+                    <p>在此之前，你可以运行以下命令测试SearchAgent是否能够正常运行：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l tinyMaze -p SearchAgent -a fn=tinyMazeSearch</code></pre>
+                    </div>
+                    <p>所有搜索函数最终返回返回将agent从起点引导到终点的action列表。</p>
+                    <p>结合我们课件中介绍的搜索算法及实现方式，你实现的搜索相关函数可以借助<code>util.py</code>中提供的Stack、Queue和PriorityQueue数据结构。</p>
+                    <p>注意，在实现你的搜索算法时，避免扩展任何<b>已经访问过的状态</b>,否则可能会影响我们的评分。</p>
+
+                    <h3 id="section-7">一个示例：广度优先搜索</h3>
+                    <p>目标：使用广度优先搜索（BFS）找到一个固定的食物点。填充search.py中有关广度优先搜索的部分：</p>
+                    <div class="code-container">
+
+<pre class="line-numbers"><code class="language-python">def breadthFirstSearch(problem):&#32;
+    """Search the shallowest nodes in the search tree first."""&#32;
+    "*** YOUR CODE HERE ***"&#32;
+    # 采用utils提供的数据结构，构建一个队列&#32;
+    Frontier = util.Queue()&#32;
+    # 创建已访问节点集合&#32;
+    Visited = []&#32;
+    # 将(初始节点,空动作序列)入队&#32;
+    Frontier.push( (problem.getStartState(), []) )&#32;
+    # 将初始节点标记为已访问节点&#32;
+    Visited.append( problem.getStartState() )&#32;
+    # 判断队列非空&#32;
+    while Frontier.isEmpty() == 0:&#32;
+        # 从队列中弹出一个状态和动作序列&#32;
+        state, actions = Frontier.pop()&#32;
+        # 判断是否为目标状态，若是则返回到达该状态的累计动作序列&#32;
+        if problem.isGoalState(state):&#32;
+            return actions&#32;&#32;
+        # 遍历所有后继状态&#32;
+        for next in problem.getSuccessors(state):&#32;
+            # 新的后继状态&#32;
+            n_state = next[0]&#32;
+            # 新的action&#32;
+            n_direction = next[1]&#32;
+            # 若该状态没有访问过&#32;
+            if n_state not in Visited:&#32;
+                # 计算到该状态的动作序列，入队&#32;
+                Frontier.push( (n_state, actions + [n_direction]) )&#32;
+                Visited.append( n_state )</code></pre>
+                    </div>
+                    <p>测试代码如下：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumMaze -p SearchAgent -a fn=bfs</code></pre>
+                    </div>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l bigMaze -p SearchAgent -a fn=bfs -z .5</code></pre>
+                    </div>
+
+                    <h3 id="section-8">函数解释</h3>
+                    <table>
+                        <thead>
+                            <tr><th>函数名</th><th>参数</th><th>返回值</th><th>函数介绍</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>problem.getStartState()</code></td><td>None</td><td>Tuple[(x, y)]</td><td>返回开始位置(x,y)</td></tr>
+                            <tr><td><code>problem.isGoalState()</code></td><td>state</td><td>bool</td><td>判断位置是否为终点</td></tr>
+                            <tr><td><code>problem.getSuccessors()</code></td><td>state</td><td>List[ (dst, action, cost) ]</td><td>返回状态state的后继状态（边）列表，每条边包含下一个状态（位置）dst，到达该状态（位置）的动作action，边权cost</td></tr>
+                            <tr><td><code>problem.getCostOfActions()</code></td><td>List[ action ]</td><td>int</td><td>返回执行一段行为序列的所需的代价，序列必须使智能体合法移动</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="notice">
+                        <p><strong>注意：</strong></p>
+                        <ul>
+                            <li><code>state</code>是一个元组(int, int)，即当前的位置坐标。</li>
+                            <li>为了最终得到从起点到终点的action列表，你需要将<b>中间状态（位置），以及从起点到达该状态（位置）的action列表</b>等信息共同存储到算法对应的数据结构中，参考示例代码（breadthFirstSearch）。</li>
+                        </ul>
+                    </div>
+
+                    <h3 id="section-9">题目1：深度优先搜索</h3>
+                    <p>目标：使用深度优先算法（DFS）找到一个固定的食物点。</p>
+                    <p>填充search.py中有关深度优先搜索的部分:</p>
+                    <div class="code-container">
+
+<pre class="line-numbers"><code class="language-python">def depthFirstSearch(problem):&#32;
+    """&#32;
+    Search the deepest nodes in the search tree first.&#32;
+    Your search algorithm needs to return a list of actions that reaches the&#32;
+    goal. Make sure to implement a graph search algorithm.&#32;
+    To get started, you might want to try some of these simple commands to&#32;
+    understand the search problem that is being passed in:&#32;
+    print( "Start:", problem.getStartState() )&#32;
+    print( "Is the start a goal?", problem.isGoalState(problem.getStartState()) )&#32;
+    print( "Start's successors:", problem.getSuccessors(problem.getStartState()) )&#32;
+    """&#32;
+    "*** YOUR CODE HERE ***"&#32;
+    util.raiseNotDefined()</code></pre>
+                    </div>
+                    <p>请使用util中的数据结构实现DFS，而不要使用递归。</p>
+                    <p>一旦你编写完，你可以运行以下命令，在不同难度的地图上验证你的实现：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l tinyMaze -p SearchAgent</code></pre>
+                    </div>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumMaze -p SearchAgent</code></pre>
+                    </div>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l bigMaze -z .5 -p SearchAgent</code></pre>
+                    </div>
+
+                    <h3 id="section-10">题目2：一致代价搜索</h3>
+                    <p>虽然BFS会找到通往目标的最少行动路径，但我们可能想要找到其他意义上的“最佳”路径。</p>
+                    <p>比如，尝试mediumDottedMaze的游戏地形，上面的方法就行不通了：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumDottedMaze -p SearchAgent</code></pre>
+                    </div>
+                    <p>通过改变成本函数，我们可以鼓励吃豆人寻找不同的路径。例如，我们可以对幽灵出没地区的危险步骤收取更高的代价，或对食物丰富地区的步骤收取更低的代价，理性的agent应该相应地调整其行为。</p>
+                    <p>请在<code>search.py</code>中的<code>uniformCostSearch</code>函数中实现一致代价搜索（UCS）算法。</p>
+                    <p>同样地，你应该在<code>util.py</code>查找一些可能有用的数据结构。</p>
+                    <p>填充search.py中有关一致代价搜索的部分：</p>
+                    <div class="code-container">
+
+<pre class="line-numbers"><code class="language-python">def uniformCostSearch(problem):&#32;
+    """Search the node of least total cost first."""&#32;
+    "*** YOUR CODE HERE ***"&#32;
+    util.raiseNotDefined()</code></pre>
+                    </div>
+                    <p>完成算法后，使用如下指令进行测试。现在，你应该在以下三个游戏地形中观察到成功的行为，其中下面的智能体都是采用UCS算法的智能体，仅在它们使用的成本函数上有所不同（智能体和成本函数已经为你写好了）。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumMaze -p SearchAgent -a fn=ucs</code></pre>
+                    </div>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumDottedMaze -p StayEastSearchAgent</code></pre>
+                    </div>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumScaryMaze -p StayWestSearchAgent</code></pre>
+                    </div>
+
+                    <h3 id="section-11">题目3：迭代加深的深度优先搜索</h3>
+                    <p>迭代加深的深度优先搜索兼容了BFS和DFS的优势，</p>
+                    <p>请你填充填充<code>search.py</code>中的<code>iterativeDeepeningSearch</code>相关部分。在这里，我们给出了一种可能的实现方式，你只需要填充其中的核心逻辑实现函数<code>depthLimitedSearch</code>（提示：除了中间状态（位置），以及从起点到达该状态（位置）的action列表的信息，你还需要传入当前状态对应的深度到你的数据结构中）。</p>
+                    <p>你也可以自己从零开始实现iterativeDeepeningSearch。</p>
+                    <div class="code-container">
+
+<pre class="line-numbers"><code class="language-python">def iterativeDeepeningSearch(problem):&#32;
+    """&#32;
+    Search using iterative deepening search.&#32;
+    """&#32;
+    def depthLimitedSearch(problem, limit):&#32;
+        """&#32;
+        Helper function to perform depth-limited search with a given depth limit.&#32;
+        Returns the solution path if found within the limit, None otherwise.&#32;
+        """&#32;
+        "*** YOUR CODE HERE ***"&#32;
+    depth_limit = 0&#32;
+    while True:&#32;
+        result = depthLimitedSearch(problem, depth_limit)&#32;
+        if result is not None:&#32;
+            return result&#32;
+        depth_limit += 1&#32;
+        if depth_limit &gt; MAX_DEPTH:  # maximum&#32;
+            break&#32;
+    util.raiseNotDefined()</code></pre>
+                    </div>
+                    <p>完成算法后，使用如下指令进行测试。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumMaze -p SearchAgent -a fn=iter</code></pre>
+                    </div>
+
+                    <h3 id="section-12">题目4：A*算法</h3>
+                    <div class="code-container">
+
+<pre class="line-numbers"><code class="language-python">def aStarSearch(problem, heuristic=nullHeuristic):&#32;
+    """Search the node that has the lowest combined cost and heuristic first."""&#32;
+    "*** YOUR CODE HERE ***"&#32;
+    util.raiseNotDefined()</code></pre>
+                    </div>
+                    <p>A*接收一个启发式函数作为参数。这里启发式函数的函数接收两个参数:搜索问题中的状态（主要参数）和问题本身（用于访问一些信息）。<code>search.py</code>中的<code>nullHeuristic</code>是一个平凡的启发式函数例子。</p>
+                    <p>你可以使用我们已经给出的Manhattan distance heuristic（在<code>searchAgents.py</code>中已经实现为Manhattan heuristic）在最初的问题上测试你的A*实现，即通过迷宫找到到达固定位置的路径。</p>
+                    <p>完成算法后，使用如下指令进行测试：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l bigMaze -z .5 -p SearchAgent -a fn=astar,heuristic=manhattanHeuristic</code></pre>
+                    </div>
+
+                    <h3 id="section-13">题目5：启发函数设计</h3>
+                    <p><b>请先确保你已经完成A*算法再完成本题</b></p>
+                    <p>本题目涉及的getStartState，isGoalState和getSuccessors函数与上面的问题略有不同。为了方便，我们已在searchAgents.py的CornersProblem类中给出了具体的实现方式，你可以仔细阅读并利用其更好地解决本问题。</p>
+                    <p>运行下面的指令，这是我们要解决的cornersproblem。你可以看到当启发函数恒为0时，模型需要较多的步数才能完成游戏。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumCorners -p AStarCornersAgent -z 0.5</code></pre>
+                    </div>
+                    <p>实现一个非平凡一致性启发函数，即完成<code>searchAgents.py</code>的<code>cornersHeuristic</code>。</p>
+                    <div class="code-container">
+
+<pre class="line-numbers"><code class="language-python">def cornersHeuristic(state, problem):&#32;
+    """&#32;
+    A heuristic for the CornersProblem that you defined.&#32;
+    state:   The current search state&#32;
+             (a data structure you chose in your search problem)&#32;
+    problem: The CornersProblem instance for this layout.&#32;
+    This function should always return a number that is a lower bound on the&#32;
+    shortest path from the state to a goal of the problem; i.e.  it should be&#32;
+    admissible (as well as consistent).&#32;
+    """&#32;
+    corners = problem.corners # These are the corner coordinates&#32;
+    walls = problem.walls # These are the walls of the maze, as a Grid (game.py)&#32;
+    node = state[0]&#32;
+    Visited_Corners = state[1]&#32;
+    h_sum = 0&#32;
+    "*** YOUR CODE HERE ***"&#32;
+    return h_sum # Default to trivial solution</code></pre>
+                    </div>
+                    <p>完成算法后，再次运行如下代码进行验证：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l mediumCorners -p AStarCornersAgent -z 0.5</code></pre>
+                    </div>
+                    <p>你应该观察到所需步数小于原先的。请注意，步数可能会作为本题的评分标准之一。</p>
+                    <div class="notice">
+                       <p><strong>注意：</strong>你的启发函数必须是非平凡的非负的一致的启发函数才能得到所有分数。确保你的启发函数给每个目标状态评估的值都返回0，并且永远不会返回负值。</p>
+                    </div>
+
+                    <h2 id="section-14">代码提交与评分</h2>
+                    <p>你只需要填写<code>search.py</code>和<code>searchAgents.py</code>的部分内容。最终，你只需要打包提交这两个文件。请注意，不要修改文件内其它无关的部分，否则可能无法正常获得本次项目的分数。</p>
+                    <p>提交的压缩包以“学号+姓名”的格式命名。</p><h2 id="section-15">学术诚信</h2>
+                    <p>我们会将你的代码与课堂上其他提交的代码进行逻辑查重。如果你拷贝了别人的代码，并做一些微小的修改，我们会很容易发现，请不要尝试。我们相信你们会独立完成作业。</p>
+
+                    <h2 id="section-16">致谢</h2>
+                    <p>本次项目相关代码部分基于UC Berkeley CS188改写，项目文档部分基于北京大学《人工智能引论》课程，所有使用及改写均遵循相关协议。感谢他们为社区做出的贡献。</p>
+                </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=fall2025#assignments">← 2025 秋季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

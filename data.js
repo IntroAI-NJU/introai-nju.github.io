@@ -283,27 +283,74 @@ const portraits = {
   '葛凌岳': 'gely', '朱睿': 'zhur', '吴伟铭': 'wuwm'
 };
 
-// 院系课程站托管原始教学资料，这里只列出需要单独设置的学期信息。
-const archive = 'https://www.lamda.nju.edu.cn/guolz/IntroAI/';
+// 大型实验包由本仓库的 Release 托管，其他课程文件按学期存放。
+const springDownload = 'https://github.com/IntroAI-NJU/introai-nju.github.io/releases/download/sp2026-data/';
 Object.assign(semesters.sp2026, {
   art: 'spring',
-  assistants: ['陈旸', '尚子乔', '叶晋'],
-  // 内容与校站不同或在校站缺失的两讲，使用本仓库中的 PDF。
-  slides: {13: 'sp2026/slides/lec13.pdf', 16: 'sp2026/slides/lec16.pdf'},
+  assistants: [
+    {name: '陈旸', year: '博士一年级', email: 'chenyang@lamda.nju.edu.cn'},
+    {name: '尚子乔', year: '博士一年级', email: 'shangzq@lamda.nju.edu.cn'},
+    {name: '叶晋', year: '本科三年级', email: 'yej@smail.nju.edu.cn'}
+  ],
+  downloads: {
+    'files/project-3.zip': springDownload + 'project-3.zip',
+    'files/tworoom_student_data.zip': springDownload + 'tworoom_student_data.zip'
+  },
   files: [[], ['lab1_stu.zip'], ['gomoku.zip'], ['project-3.zip'], ['Mario-RL.zip'],
     ['blockworld_student.zip', 'lewm_challenge.zip', 'tworoom_student_data.zip']],
   hwPrefix: 'HW',
   design: '个人完成',
-  brief: '从候选方向中选择一项，也可以和老师商定其他题目。至少在一个数据集上运行一种算法，分析结果，提交英文技术报告与代码，并参与同学互评。',
-  topics: ['大模型数学推理', '大模型逻辑推理', '旅行规划', '大模型智能体', '抽象视觉推理', '开放词汇目标检测', '零样本提示分割']
+  brief: '从候选方向中选择一项，也可以和老师商定其他题目。至少在一个数据集上运行一种算法，分析结果，提交英文技术报告与代码，并通过线上平台参与同学互评。',
+  topics: [
+    {
+      title: '大模型数学推理增强',
+      prompt: '先评测开源基座模型，再尝试提高数学推理能力，比较改进前后的结果。',
+      links: [['GSM8K', 'https://huggingface.co/datasets/openai/gsm8k'], ['MATH-500', 'https://huggingface.co/datasets/HuggingFaceH4/MATH-500']]
+    },
+    {
+      title: '大模型逻辑推理增强',
+      prompt: '用 ProofWriter 评测基座模型，尝试引入符号求解器或检验推理链的一致性。',
+      links: [['ProofWriter', 'https://arxiv.org/pdf/2012.13048'], ['Logic-LM', 'https://arxiv.org/abs/2305.12295'], ['Faithful Logical Reasoning', 'https://arxiv.org/pdf/2405.18357'], ['VeriCoT', 'https://arxiv.org/abs/2511.04662']]
+    },
+    {
+      title: '基于大模型的旅行规划',
+      prompt: '评估大模型制定的行程能否满足用户给出的预算、时间等约束。',
+      links: [['TravelPlanner', 'https://osu-nlp-group.github.io/TravelPlanner/'], ['ChinaTravel', 'https://www.lamda.nju.edu.cn/shaojj/ChinaTravel/index.html'], ['旅行规划中的约束满足评测', 'https://openreview.net/pdf?id=SXKIaWTe4N']]
+    },
+    {
+      title: '大模型智能体',
+      prompt: '在购物或家务场景中，让智能体结合推理与行动完成任务。',
+      links: [['WebShop', 'https://webshop-pnlp.github.io/'], ['ALFWorld', 'https://alfworld.github.io/'], ['ReAct', 'https://arxiv.org/abs/2210.03629']]
+    },
+    {
+      title: '抽象视觉推理',
+      prompt: '了解 ARC 的图形任务和评测方式，比较不同的解题方法。',
+      links: [['ARC', 'https://arcprize.org/'], ['Neuro-symbolic ARC Challenge', 'https://arxiv.org/abs/2501.04424']]
+    },
+    {
+      title: '开放词汇目标检测',
+      prompt: '可从 Grounding DINO 或 GLIP 入手，评估并改进模型的泛化能力。',
+      links: [['MS-COCO', 'https://cocodataset.org/#home'], ['LVIS', 'https://huggingface.co/datasets/Voxel51/LVIS']]
+    },
+    {
+      title: '零样本提示分割',
+      prompt: '尝试使用 SAM 等模型，比较中心点和边界框提示在模糊边界、遮挡等情形下的分割效果。',
+      links: [['PASCAL VOC 2012', 'https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2012/index.html'], ['ADE20K', 'https://ade20k.csail.mit.edu/']]
+    }
+  ]
 });
 Object.assign(semesters.fall2025, {
   art: 'autumn',
-  assistants: ['葛凌岳', '朱睿', '吴伟铭', '叶晋'],
-  slides: {6: archive + 'fall2025/slides/lec5.pdf'},
+  assistants: [
+    {name: '葛凌岳', year: '研究生一年级', email: '211300025@smail.nju.edu.cn'},
+    {name: '朱睿', year: '本科四年级', email: 'zhurui@smail.nju.edu.cn'},
+    {name: '吴伟铭', year: '本科三年级', email: 'wuwm23@smail.nju.edu.cn'},
+    {name: '叶晋', year: '本科三年级', email: '231880419@smail.nju.edu.cn'}
+  ],
+  slides: {6: 5},
   files: [[], ['lab1_stu.zip'], ['lab2-stu.zip'], ['lab3_stu.zip'], ['lab4.zip'],
     ['lab5_stu.zip'], ['knights.zip', 'wumpus.zip']],
   hwPrefix: 'hw',
   design: '组队完成',
-  brief: '每组最多 5 人，自选人工智能实践题目。团队需要明确分工，提交 PDF 报告，使用幻灯片答辩。如有演示视频，请一并提交。课程设计按创新性（30%）、完成度（30%）、答辩（20%）和项目报告（20%）评分。'
+  brief: '每组最多 5 人，结合兴趣从论文、产业报告或竞赛中选择人工智能实践题目，鼓励将成果用于大创项目或竞赛。团队需要明确分工，提交 PDF 报告，使用幻灯片答辩。如有演示视频，请一并提交。课程设计按创新性（30%）、完成度（30%）、答辩（20%）和项目报告（20%）评分。'
 });

@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 0 · Python 编程基础 · 2025 秋季 · 南京大学人工智能导论</title>
+  <meta name="description" content="配置 Python 环境，练习数据结构、函数与类的基本用法。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=fall2025#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=fall2025#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 0</span><span>2025 秋季</span><span>选做</span></div>
+      <h1>Python 编程基础</h1>
+      <p>配置 Python 环境，练习数据结构、函数与类的基本用法。</p>
+
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">Install Python</a>
+<a href="#section-2" class="level-3">Setting up a Conda Environment (Recommended)</a>
+<a href="#section-3" class="level-3">Directly Installing Python</a>
+<a href="#section-4" class="level-2">Invoking the Interpreter</a>
+<a href="#section-5" class="level-2">Operators</a>
+<a href="#section-6" class="level-2">Strings</a>
+<a href="#section-7" class="level-2">Built-in Data Structures</a>
+<a href="#section-8" class="level-3">Lists</a>
+<a href="#section-9" class="level-3">Tuples</a>
+<a href="#section-10" class="level-3">Sets</a>
+<a href="#section-11" class="level-3">Dictionaries</a>
+<a href="#section-12" class="level-2">Writing Scripts</a>
+<a href="#section-13" class="level-2">Beware of Indendation!</a>
+<a href="#section-14" class="level-2">Tabs vs Spaces</a>
+<a href="#section-15" class="level-2">Writing Functions</a>
+<a href="#section-16" class="level-2">Object Basics</a>
+<a href="#section-17" class="level-3">Defining Classes</a>
+<a href="#section-18" class="level-3">Using Objects</a>
+<a href="#section-19" class="level-3">Static vs Instance Variables</a>
+      </nav>
+      <article>
+
+参考UC Berkeley CS188课程，本项目提供了一个Python入门的简短tutorial，更多Python相关的学习资料，可以参考：
+<ul>
+  <li><a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python官方网站</a></li>
+  <li><a href="https://www.w3schools.com/python/python_numbers.asp" target="_blank" rel="noopener noreferrer">Python Tutorial</a></li>
+  <li><a href="https://liaoxuefeng.com/books/python/introduction/index.html" target="_blank" rel="noopener noreferrer">https://liaoxuefeng.com/books/python/introduction/index.html</a></li>
+</ul>
+
+<h2 id="section-1">
+
+    Install Python
+</h2>
+
+<p>You need a Python (3.9 - 3.11) distribution and either <a href="https://pypi.org/project/pip/" target="_blank" rel="noopener noreferrer">Pip</a> or <a href="https://docs.conda.io/en/latest/" target="_blank" rel="noopener noreferrer">Conda</a>. Many of you will already have Python installed from CS 61A (so just missing Pip).</p>
+
+<p>To check if you meet our requirements, you should open the terminal run <code class="language-plaintext highlighter-rouge">python -V</code> and see that the version is at least 3.9. Then, run <code class="language-plaintext highlighter-rouge">pip -V</code> and <code class="language-plaintext highlighter-rouge">conda -V</code> and see that at least one of these works and prints out some version of the tool. On some systems that also have Python 2 you may have to use <code class="language-plaintext highlighter-rouge">python3</code> and <code class="language-plaintext highlighter-rouge">pip3</code> instead of the aforementioned.</p>
+
+<p>There are two ways to install Python for this course, the first is downloading it directly from the official website. The second, which we strongly recommend, is to set up a conda environment.</p>
+<h3 id="section-2">
+
+     Setting up a Conda Environment (Recommended)
+
+</h3>
+
+<p>To avoid having conflicting dependencies between this class and any other projects you work on, we recommend setting up a virtual environment for this course. This makes installing dependencies easier, as well as prevents most common installation issues.</p>
+
+<ol>
+  <li>Install <a href="https://docs.anaconda.com/miniconda/miniconda-install/" target="_blank" rel="noopener noreferrer">miniconda</a>:
+    <ul>
+      <li>Miniconda is a lightweight tool that allows you to make virtual environments, as well as gives you access to pip and a few essential python packages.</li>
+    </ul>
+  </li>
+  <li>Run <code class="language-plaintext highlighter-rouge">conda create -n [your env name] python=3.11</code> in your terminal/Anaconda Prompt</li>
+  <li>Activate the environment with <code class="language-plaintext highlighter-rouge">conda activate [your env name]</code>
+*Now that you’re in the environment, any dependencies you install with only be accessible within your virtual environment.</li>
+</ol>
+
+<p>Now that you have a virtual environment set up, make sure you activate it before installing any dependencies or running your project. If you ever forget the name of you environment, run <code class="language-plaintext highlighter-rouge">conda env list</code> to get a full list of the environments you’ve created.</p>
+<h3 id="section-3">
+
+     Directly Installing Python
+
+</h3>
+
+<p>*Note that this method is more likely to cause dependency issues, and it is also harder to resolve those issues when they come up.</p>
+
+<ol>
+  <li>Install Python:
+    <ul>
+      <li>For Windows and MacOS, we recommend using an <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">official graphical installer</a>: download and install Python 3.11.</li>
+      <li>For Linux, use a package manager to install Python 3.11.</li>
+    </ul>
+  </li>
+  <li>Install Pip:
+    <ul>
+      <li>For Windows and MacOS, run <code class="language-plaintext highlighter-rouge">python -m ensurepip --upgrade</code>.</li>
+      <li>For Linux, use a package manager to install Pip for Python 3.</li>
+    </ul>
+  </li>
+</ol>
+
+<h2 id="section-4">
+     Invoking the Interpreter
+</h2>
+
+<p>Python can be run in one of two modes. It can either be used interactively, via an interpeter, or it can be called from the command line to execute a <em>script</em>. We will first use the Python interpreter interactively.</p>
+
+<p>You invoke the interpreter using the command <code class="language-plaintext highlighter-rouge">python</code> at the Unix command prompt; or if you are using Windows that doesn’t work for you in Git Bash, using <code class="language-plaintext highlighter-rouge">python -i</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code> $ python
+Python 3.6.6 |Anaconda, Inc.| (default, Jun 28 2018, 11:07:29)
+[GCC 4.2.1 Compatible Clang 4.0.1 (tags/RELEASE_401/final)] on darwin
+Type "help", "copyright", "credits" or "license" for more information.
+&gt;&gt;&gt;
+</code></pre></div></div>
+<h2 id="section-5">
+
+     Operators
+
+</h2>
+
+<p>The Python interpreter can be used to evaluate expressions, for example simple arithmetic expressions. If you enter such expressions at the prompt (<code class="language-plaintext highlighter-rouge">&gt;&gt;&gt;</code>) they will be evaluated and the result will be returned on the next line.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; 1 + 1
+2
+&gt;&gt;&gt; 2 * 3
+6
+</code></pre></div></div>
+
+<p>Boolean operators also exist in Python to manipulate the primitive True and False values.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; 1 == 0
+False
+&gt;&gt;&gt; not (1 == 0)
+True
+&gt;&gt;&gt; (2 == 2) and (2 == 3)
+False
+&gt;&gt;&gt; (2 == 2) or (2 == 3)
+True
+</code></pre></div></div>
+<h2 id="section-6">
+
+     Strings
+
+</h2>
+
+<p>Like Java, Python has a built in string type. The <code class="language-plaintext highlighter-rouge">+</code> operator is overloaded to do string concatenation on string values.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; 'artificial' + "intelligence"
+'artificialintelligence'
+</code></pre></div></div>
+
+<p>There are many built-in methods which allow you to manipulate strings.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; 'artificial'.upper()
+'ARTIFICIAL'
+&gt;&gt;&gt; 'HELP'.lower()
+'help'
+&gt;&gt;&gt; len('Help')
+4
+</code></pre></div></div>
+
+<p>Notice that we can use either single quotes <code class="language-plaintext highlighter-rouge">' '</code> or double quotes <code class="language-plaintext highlighter-rouge">" "</code> to surround string. This allows for easy nesting of strings.</p>
+
+<p>We can also store expressions into variables.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; s = 'hello world'
+&gt;&gt;&gt; print(s)
+hello world
+&gt;&gt;&gt; s.upper()
+'HELLO WORLD'
+&gt;&gt;&gt; len(s.upper())
+11
+&gt;&gt;&gt; num = 8.0
+&gt;&gt;&gt; num += 2.5
+&gt;&gt;&gt; print(num)
+10.5
+</code></pre></div></div>
+
+<p>In Python, you do not have declare variables before you assign to them.</p>
+
+<p><strong>Exercise</strong>: Learn about the methods Python provides for strings. To see what methods Python provides for a datatype, use the <code class="language-plaintext highlighter-rouge">dir</code> and <code class="language-plaintext highlighter-rouge">help</code> commands:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; s = 'abc'
+
+&gt;&gt;&gt; dir(s)
+['__add__', '__class__', '__contains__', '__delattr__', '__doc__', '__eq__', '__ge__', '__getattribute__', '__getitem__', '__getnewargs__', '__getslice__', '__gt__', '__hash__', '__init__', '__le__', '__len__', '__lt__', '__mod__', '__mul__', '__ne__', '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__rmod__', '__rmul__', '__setattr__', '__str__', 'capitalize', 'center', 'count', 'decode', 'encode', 'endswith', 'expandtabs', 'find', 'index', 'isalnum', 'isalpha', 'isdigit', 'islower', 'isspace', 'istitle', 'isupper', 'join', 'ljust', 'lower', 'lstrip', 'replace', 'rfind', 'rindex', 'rjust', 'rsplit', 'rstrip', 'split', 'splitlines', 'startswith', 'strip', 'swapcase', 'title', 'translate', 'upper', 'zfill']
+
+&gt;&gt;&gt; help(s.find)
+"""
+Help on built-in function find:
+
+find(...) method of builtins.str instance
+    S.find(sub[, start[, end]]) -&gt; int
+
+    Return the lowest index in S where substring sub is found,
+    such that sub is contained within S[start:end].  Optional
+    arguments start and end are interpreted as in slice notation.
+
+    Return -1 on failure.
+"""
+
+&gt;&gt;&gt; s.find('b')
+1
+</code></pre></div></div>
+
+<p>Try out some of the string functions listed in <code class="language-plaintext highlighter-rouge">dir</code> (ignore those with underscores <code class="language-plaintext highlighter-rouge">_</code> around the method name).</p>
+
+<p>Note: Ignore functions with underscores <code class="language-plaintext highlighter-rouge">_</code> around the names; these are private helper methods. Press <code class="language-plaintext highlighter-rouge">q</code> to back out of a help screen.</p>
+<h2 id="section-7">
+
+     Built-in Data Structures
+
+</h2>
+
+<p>Python comes equipped with some useful built-in data structures, broadly similar to Java’s collections package.</p>
+<h3 id="section-8">
+
+     Lists
+
+</h3>
+
+<p><em>Lists</em> store a sequence of mutable items:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; fruits = ['apple', 'orange', 'pear', 'banana']
+&gt;&gt;&gt; fruits[0]
+'apple'
+</code></pre></div></div>
+
+<p>We can use the <code class="language-plaintext highlighter-rouge">+</code> operator to do list concatenation:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; otherFruits = ['kiwi', 'strawberry']
+&gt;&gt;&gt; fruits + otherFruits
+&gt;&gt;&gt; ['apple', 'orange', 'pear', 'banana', 'kiwi', 'strawberry']
+</code></pre></div></div>
+
+<p>Python also allows negative-indexing from the back of the list. For instance, <code class="language-plaintext highlighter-rouge">fruits[-1]</code> will access the last element <code class="language-plaintext highlighter-rouge">'banana'</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; fruits[-2]
+'pear'
+&gt;&gt;&gt; fruits.pop()
+'banana'
+&gt;&gt;&gt; fruits
+['apple', 'orange', 'pear']
+&gt;&gt;&gt; fruits.append('grapefruit')
+&gt;&gt;&gt; fruits
+['apple', 'orange', 'pear', 'grapefruit']
+&gt;&gt;&gt; fruits[-1] = 'pineapple'
+&gt;&gt;&gt; fruits
+['apple', 'orange', 'pear', 'pineapple']
+</code></pre></div></div>
+
+<p>We can also index multiple adjacent elements using the slice operator. For instance, <code class="language-plaintext highlighter-rouge">fruits[1:3]</code>, returns a list containing the elements at position 1 and 2. In general <code class="language-plaintext highlighter-rouge">fruits[start:stop]</code> will get the elements in <code class="language-plaintext highlighter-rouge">start, start+1, ..., stop-1</code>. We can also do <code class="language-plaintext highlighter-rouge">fruits[start:]</code> which returns all elements starting from the start index. Also <code class="language-plaintext highlighter-rouge">fruits[:end]</code> will return all elements before the element at position <code class="language-plaintext highlighter-rouge">end</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; fruits[0:2]
+['apple', 'orange']
+&gt;&gt;&gt; fruits[:3]
+['apple', 'orange', 'pear']
+&gt;&gt;&gt; fruits[2:]
+['pear', 'pineapple']
+&gt;&gt;&gt; len(fruits)
+4
+</code></pre></div></div>
+
+<p>The items stored in lists can be any Python data type. So for instance we can have lists of lists:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; lstOfLsts = [['a', 'b', 'c'], [1, 2, 3], ['one', 'two', 'three']]
+&gt;&gt;&gt; lstOfLsts[1][2]
+3
+&gt;&gt;&gt; lstOfLsts[0].pop()
+'c'
+&gt;&gt;&gt; lstOfLsts
+[['a', 'b'], [1, 2, 3], ['one', 'two', 'three']]
+</code></pre></div></div>
+
+<p><strong>Exercise</strong>: Play with some of the list functions. You can find the methods you can call on an object via the dir and get information about them via the <code class="language-plaintext highlighter-rouge">help</code> command:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; dir(list)
+['__add__', '__class__', '__contains__', '__delattr__', '__delitem__',
+'__delslice__', '__doc__', '__eq__', '__ge__', '__getattribute__',
+'__getitem__', '__getslice__', '__gt__', '__hash__', '__iadd__', '__imul__',
+'__init__', '__iter__', '__le__', '__len__', '__lt__', '__mul__', '__ne__',
+'__new__', '__reduce__', '__reduce_ex__', '__repr__', '__reversed__',
+'__rmul__', '__setattr__', '__setitem__', '__setslice__', '__str__',
+'append', 'count', 'extend', 'index', 'insert', 'pop', 'remove', 'reverse',
+'sort']
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; help(list.reverse)
+        """
+        Help on built-in function reverse:
+
+        reverse(...)
+        L.reverse() -- reverse \*IN PLACE\*
+        """
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; lst = ['a', 'b', 'c']
+&gt;&gt;&gt; lst.reverse()
+&gt;&gt;&gt; ['c', 'b', 'a']
+
+</code></pre></div></div>
+<h3 id="section-9">
+
+     Tuples
+
+</h3>
+
+<p>A data structure similar to the list is the <em>tuple</em>, which is like a list except that it is immutable once it is created (i.e. you cannot change its content once created). Note that tuples are surrounded with parentheses while lists have square brackets.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; pair = (3, 5)
+&gt;&gt;&gt; pair[0]
+3
+&gt;&gt;&gt; x, y = pair
+&gt;&gt;&gt; x
+3
+&gt;&gt;&gt; y
+5
+&gt;&gt;&gt; pair[1] = 6
+TypeError: object does not support item assignment
+</code></pre></div></div>
+
+<p>The attempt to modify an immutable structure raised an exception. Exceptions indicate errors: index out of bounds errors, type errors, and so on will all report exceptions in this way.</p>
+<h3 id="section-10">
+
+     Sets
+
+</h3>
+
+<p>A <em>set</em> is another data structure that serves as an unordered list with no duplicate items. Below, we show how to create a set:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; shapes = ['circle', 'square', 'triangle', 'circle']
+&gt;&gt;&gt; setOfShapes = set(shapes)
+</code></pre></div></div>
+
+<p>Another way of creating a set is shown below:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; setOfShapes = {‘circle’, ‘square’, ‘triangle’, ‘circle’}
+</code></pre></div></div>
+
+<p>Next, we show how to add things to the set, test if an item is in the set, and perform common set operations (difference, intersection, union):</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; setOfShapes
+set(['circle', 'square', 'triangle'])
+&gt;&gt;&gt; setOfShapes.add('polygon')
+&gt;&gt;&gt; setOfShapes
+set(['circle', 'square', 'triangle', 'polygon'])
+&gt;&gt;&gt; 'circle' in setOfShapes
+True
+&gt;&gt;&gt; 'rhombus' in setOfShapes
+False
+&gt;&gt;&gt; favoriteShapes = ['circle', 'triangle', 'hexagon']
+&gt;&gt;&gt; setOfFavoriteShapes = set(favoriteShapes)
+&gt;&gt;&gt; setOfShapes - setOfFavoriteShapes
+set(['square', 'polygon'])
+&gt;&gt;&gt; setOfShapes &amp; setOfFavoriteShapes
+set(['circle', 'triangle'])
+&gt;&gt;&gt; setOfShapes | setOfFavoriteShapes
+set(['circle', 'square', 'triangle', 'polygon', 'hexagon'])
+</code></pre></div></div>
+
+<p>Note that the objects in the set are unordered; you cannot assume that their traversal or print order will be the same across machines!</p>
+<h3 id="section-11">
+
+     Dictionaries
+
+</h3>
+
+<p>The last built-in data structure is the <em>dictionary</em> which stores a map from one type of object (the key) to another (the value). The key must be an immutable type (string, number, or tuple). The value can be any Python data type.</p>
+
+<p>Note: In the example below, the printed order of the keys returned by Python could be different than shown below. The reason is that unlike lists which have a fixed ordering, a dictionary is simply a hash table for which there is no fixed ordering of the keys (like HashMaps in Java). The order of the keys depends on how exactly the hashing algorithm maps keys to buckets, and will usually seem arbitrary. Your code should not rely on key ordering, and you should not be surprised if even a small modification to how your code uses a dictionary results in a new key ordering.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; studentIds = {'knuth': 42.0, 'turing': 56.0, 'nash': 92.0}
+&gt;&gt;&gt; studentIds['turing']
+56.0
+&gt;&gt;&gt; studentIds['nash'] = 'ninety-two'
+&gt;&gt;&gt; studentIds
+{'knuth': 42.0, 'turing': 56.0, 'nash': 'ninety-two'}
+&gt;&gt;&gt; del studentIds['knuth']
+&gt;&gt;&gt; studentIds
+{'turing': 56.0, 'nash': 'ninety-two'}
+&gt;&gt;&gt; studentIds['knuth'] = [42.0, 'forty-two']
+&gt;&gt;&gt; studentIds
+{'knuth': [42.0, 'forty-two'], 'turing': 56.0, 'nash': 'ninety-two'}
+&gt;&gt;&gt; studentIds.keys()
+['knuth', 'turing', 'nash']
+&gt;&gt;&gt; studentIds.values()
+[[42.0, 'forty-two'], 56.0, 'ninety-two']
+&gt;&gt;&gt; studentIds.items()
+[('knuth', [42.0, 'forty-two']), ('turing',56.0), ('nash', 'ninety-two')]
+&gt;&gt;&gt; len(studentIds)
+3
+</code></pre></div></div>
+
+<p>As with nested lists, you can also create dictionaries of dictionaries.</p>
+
+<p><strong>Exercise</strong>: Use <code class="language-plaintext highlighter-rouge">dir</code> and <code class="language-plaintext highlighter-rouge">help</code> to learn about the functions you can call on dictionaries.</p>
+<h2 id="section-12">
+
+     Writing Scripts
+
+</h2>
+
+<p>Now that you’ve got a handle on using Python interactively, let’s write a simple Python script that demonstrates Python’s <code class="language-plaintext highlighter-rouge">for</code> loop. Open the file called <code class="language-plaintext highlighter-rouge">foreach.py</code>, which should contain the following code:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code># This is what a comment looks like
+fruits = ['apples', 'oranges', 'pears', 'bananas']
+for fruit in fruits:
+    print(fruit + ' for sale')
+
+fruitPrices = {'apples': 2.00, 'oranges': 1.50, 'pears': 1.75}
+for fruit, price in fruitPrices.items():
+    if price &lt; 2.00:
+        print('%s cost %f a pound' % (fruit, price))
+    else:
+        print(fruit + ' are too expensive!')
+</code></pre></div></div>
+
+<p>At the command line, use the following command in the directory containing foreach.py:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ python foreach.py
+apples for sale
+oranges for sale
+pears for sale
+bananas for sale
+apples are too expensive!
+oranges cost 1.500000 a pound
+pears cost 1.750000 a pound
+</code></pre></div></div>
+
+<p>Remember that the print statements listing the costs may be in a different order on your screen than in this tutorial; that’s due to the fact that we’re looping over dictionary keys, which are unordered. To learn more about control structures (e.g., <code class="language-plaintext highlighter-rouge">if</code> and <code class="language-plaintext highlighter-rouge">else</code>) in Python, check out the official <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener noreferrer">Python tutorial section on this topic</a>.</p>
+
+<p>If you like functional programming you might also like <code class="language-plaintext highlighter-rouge">map</code> and <code class="language-plaintext highlighter-rouge">filter</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; list(map(lambda x: x * x, [1, 2, 3]))
+[1, 4, 9]
+&gt;&gt;&gt; list(filter(lambda x: x &gt; 3, [1, 2, 3, 4, 5, 4, 3, 2, 1]))
+[4, 5, 4]
+</code></pre></div></div>
+
+<p>The next snippet of code demonstrates Python’s <em>list comprehension</em> construction:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nums = [1, 2, 3, 4, 5, 6]
+plusOneNums = [x + 1 for x in nums]
+oddNums = [x for x in nums if x % 2 == 1]
+print(oddNums)
+oddNumsPlusOne = [x + 1 for x in nums if x % 2 == 1]
+print(oddNumsPlusOne)
+</code></pre></div></div>
+
+<p>This code is in a file called <code class="language-plaintext highlighter-rouge">listcomp.py</code>, which you can run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ python listcomp.py
+[1, 3, 5]
+[2, 4, 6]
+</code></pre></div></div>
+
+<p><strong>Exercise</strong>: Write a list comprehension which, from a list, generates a lowercased version of each string that has length greater than five. You can find the solution in <code class="language-plaintext highlighter-rouge">listcomp2.py</code>.</p>
+<h2 id="section-13">
+
+     Beware of Indendation!
+
+</h2>
+
+<p>Unlike many other languages, Python uses the indentation in the source code for interpretation. So for instance, for the following script:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if 0 == 1:
+    print('We are in a world of arithmetic pain')
+print('Thank you for playing')
+</code></pre></div></div>
+
+<p>will output: <code class="language-plaintext highlighter-rouge">Thank you for playing</code></p>
+
+<p>But if we had written the script as</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if 0 == 1:
+    print('We are in a world of arithmetic pain')
+    print('Thank you for playing')
+</code></pre></div></div>
+
+<p>there would be no output. The moral of the story: be careful how you indent! It’s best to use four spaces for indentation – that’s what the course code uses.</p>
+<h2 id="section-14">
+
+     Tabs vs Spaces
+
+</h2>
+
+<p>Because Python uses indentation for code evaluation, it needs to keep track of the level of indentation across code blocks. This means that if your Python file switches from using tabs as indentation to spaces as indentation, the Python interpreter will not be able to resolve the ambiguity of the indentation level and throw an exception. Even though the code can be lined up visually in your text editor, Python “sees” a change in indentation and most likely will throw an exception (or rarely, produce unexpected behavior).</p>
+
+<p>This most commonly happens when opening up a Python file that uses an indentation scheme that is opposite from what your text editor uses (aka, your text editor uses spaces and the file uses tabs). When you write new lines in a code block, there will be a mix of tabs and spaces, even though the whitespace is aligned. For a longer discussion on tabs vs spaces, see <a href="https://stackoverflow.com/questions/119562/tabs-versus-spaces-in-python-programming" target="_blank" rel="noopener noreferrer">this discussion on StackOverflow</a>.</p>
+<h2 id="section-15">
+
+     Writing Functions
+
+</h2>
+
+<p>As in Java, in Python you can define your own functions:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>fruitPrices = {'apples': 2.00, 'oranges': 1.50, 'pears': 1.75}
+
+def buyFruit(fruit, numPounds):
+    if fruit not in fruitPrices:
+        print("Sorry we don't have %s" % (fruit))
+    else:
+        cost = fruitPrices[fruit] * numPounds
+        print("That'll be %f please" % (cost))
+
+# Main Function
+if __name__ == '__main__':
+    buyFruit('apples', 2.4)
+    buyFruit('coconuts', 2)
+</code></pre></div></div>
+
+<p>Rather than having a <code class="language-plaintext highlighter-rouge">main</code> function as in Java, the <code class="language-plaintext highlighter-rouge">__name__ == '__main__'</code> check is used to delimit expressions which are executed when the file is called as a script from the command line. The code after the main check is thus the same sort of code you would put in a <code class="language-plaintext highlighter-rouge">main</code> function in Java.</p>
+
+<p>Save this script as <em>fruit.py</em> and run it:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code> $ python fruit.py
+That'll be 4.800000 please
+Sorry we don't have coconuts
+</code></pre></div></div>
+
+<p><strong>Advanced exercise</strong>: Write a <code class="language-plaintext highlighter-rouge">quickSort</code> function in Python using list comprehensions. Use the first element as the pivot. You can find the solution in <code class="language-plaintext highlighter-rouge">quickSort.py</code>.</p>
+<h2 id="section-16">
+
+     Object Basics
+
+</h2>
+
+<p>Although this isn’t a class in object-oriented programming, you’ll have to use some objects in the programming projects, and so it’s worth covering the basics of objects in Python. An object encapsulates data and provides functions for interacting with that data.</p>
+<h3 id="section-17">
+
+     Defining Classes
+
+</h3>
+
+<p>Here’s an example of defining a class named FruitShop:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>class FruitShop:
+
+    def __init__(self, name, fruitPrices):
+        """
+            name: Name of the fruit shop
+
+            fruitPrices: Dictionary with keys as fruit
+            strings and prices for values e.g.
+            {'apples': 2.00, 'oranges': 1.50, 'pears': 1.75}
+        """
+        self.fruitPrices = fruitPrices
+        self.name = name
+        print('Welcome to %s fruit shop' % (name))
+
+    def getCostPerPound(self, fruit):
+        """
+            fruit: Fruit string
+        Returns cost of 'fruit', assuming 'fruit'
+        is in our inventory or None otherwise
+        """
+        if fruit not in self.fruitPrices:
+            return None
+        return self.fruitPrices[fruit]
+
+    def getPriceOfOrder(self, orderList):
+        """
+            orderList: List of (fruit, numPounds) tuples
+
+        Returns cost of orderList, only including the values of
+        fruits that this fruit shop has.
+        """
+        totalCost = 0.0
+        for fruit, numPounds in orderList:
+            costPerPound = self.getCostPerPound(fruit)
+            if costPerPound != None:
+                totalCost += numPounds * costPerPound
+        return totalCost
+
+    def getName(self):
+        return self.name
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">FruitShop</code> class has some data, the name of the shop and the prices per pound of some fruit, and it provides functions, or methods, on this data. What advantage is there to wrapping this data in a class?</p>
+
+<ol>
+  <li>Encapsulating the data prevents it from being altered or used inappropriately,</li>
+  <li>The abstraction that objects provide make it easier to write general-purpose code.</li>
+</ol>
+<h3 id="section-18">
+
+     Using Objects
+
+</h3>
+
+<p>So how do we make an object and use it? Make sure you have the <code class="language-plaintext highlighter-rouge">FruitShop</code> implementation in <code class="language-plaintext highlighter-rouge">shop.py</code>. We then import the code from this file (making it accessible to other scripts) using <code class="language-plaintext highlighter-rouge">import shop</code>, since <code class="language-plaintext highlighter-rouge">shop.py</code> is the name of the file. Then, we can create <code class="language-plaintext highlighter-rouge">FruitShop</code> objects as follows:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>import shop
+
+shopName = 'the Berkeley Bowl'
+fruitPrices = {'apples': 1.00, 'oranges': 1.50, 'pears': 1.75}
+berkeleyShop = shop.FruitShop(shopName, fruitPrices)
+applePrice = berkeleyShop.getCostPerPound('apples')
+print(applePrice)
+print('Apples cost $%.2f at %s.' % (applePrice, shopName))
+
+otherName = 'the Stanford Mall'
+otherFruitPrices = {'kiwis': 6.00, 'apples': 4.50, 'peaches': 8.75}
+otherFruitShop = shop.FruitShop(otherName, otherFruitPrices)
+otherPrice = otherFruitShop.getCostPerPound('apples')
+print(otherPrice)
+print('Apples cost $%.2f at %s.' % (otherPrice, otherName))
+print("My, that's expensive!")
+</code></pre></div></div>
+
+<p>This code is in <code class="language-plaintext highlighter-rouge">shopTest.py</code>; you can run it like this:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ python shopTest.py
+Welcome to the Berkeley Bowl fruit shop
+1.0
+Apples cost $1.00 at the Berkeley Bowl.
+Welcome to the Stanford Mall fruit shop
+4.5
+Apples cost $4.50 at the Stanford Mall.
+My, that's expensive!
+</code></pre></div></div>
+
+<p>So what just happended? The <code class="language-plaintext highlighter-rouge">import shop</code> statement told Python to load all of the functions and classes in <code class="language-plaintext highlighter-rouge">shop.py</code>. The line <code class="language-plaintext highlighter-rouge">berkeleyShop = shop.FruitShop(shopName, fruitPrices)</code> constructs an <em>instance</em> of the <code class="language-plaintext highlighter-rouge">FruitShop</code> class defined in <code class="language-plaintext highlighter-rouge">shop.py</code>, by calling the <code class="language-plaintext highlighter-rouge">__init__</code> function in that class. Note that we only passed two arguments in, while <code class="language-plaintext highlighter-rouge">__init__</code> seems to take three arguments: <code class="language-plaintext highlighter-rouge">(self, name, fruitPrices)</code>. The reason for this is that all methods in a class have <code class="language-plaintext highlighter-rouge">self</code> as the first argument. The <code class="language-plaintext highlighter-rouge">self</code> variable’s value is automatically set to the object itself; when calling a method, you only supply the remaining arguments. The <code class="language-plaintext highlighter-rouge">self</code> variable contains all the data (<code class="language-plaintext highlighter-rouge">name</code> and <code class="language-plaintext highlighter-rouge">fruitPrices</code>) for the current specific instance (similar to <code class="language-plaintext highlighter-rouge">this</code> in Java). The print statements use the substitution operator (described in the <a href="https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting" target="_blank" rel="noopener noreferrer">Python docs</a> if you’re curious).</p>
+<h3 id="section-19">
+
+     Static vs Instance Variables
+
+</h3>
+
+<p>The following example illustrates how to use static and instance variables in Python.</p>
+
+<p>Create the <code class="language-plaintext highlighter-rouge">person_class.py</code> containing the following code:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>class Person:
+    population = 0
+
+    def __init__(self, myAge):
+        self.age = myAge
+        Person.population += 1
+
+    def get_population(self):
+        return Person.population
+
+    def get_age(self):
+        return self.age
+</code></pre></div></div>
+
+<p>We first compile the script:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ python person_class.py
+</code></pre></div></div>
+
+<p>Now use the class as follows:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; import person_class
+&gt;&gt;&gt; p1 = person_class.Person(12)
+&gt;&gt;&gt; p1.get_population()
+1
+&gt;&gt;&gt; p2 = person_class.Person(63)
+&gt;&gt;&gt; p1.get_population()
+2
+&gt;&gt;&gt; p2.get_population()
+2
+&gt;&gt;&gt; p1.get_age()
+12
+&gt;&gt;&gt; p2.get_age()
+63
+</code></pre></div></div>
+
+<p>In the code above, <code class="language-plaintext highlighter-rouge">age</code> is an instance variable and <code class="language-plaintext highlighter-rouge">population</code> is a static variable. <code class="language-plaintext highlighter-rouge">population</code> is shared by all instances of the <code class="language-plaintext highlighter-rouge">Person</code> class whereas each instance has its own <code class="language-plaintext highlighter-rouge">age</code> variable.</p>
+
+</article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=fall2025#assignments">← 2025 秋季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

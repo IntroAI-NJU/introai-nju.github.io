@@ -148,9 +148,17 @@ h4 {font-size:17px;font-weight:650}
 .grade {display:flex;margin:22px 0 15px;overflow:hidden;border-radius:8px}
 .grade strong {background:#e7f1ff;color:#1452ab;text-align:center;width:60%;font-size:16px;padding:15px 0}
 .grade strong+strong {background:#daf5ec;color:#117356;width:40%}
-.topics,.link-line {display:flex;align-items:center;flex-wrap:wrap;gap:16px 30px}
-.topics {list-style:square inside;margin:16px 0 20px;font-size:15px;line-height:1.45}
-.topics li::marker {color:#5294f4}
+.link-line {display:flex;align-items:center;flex-wrap:wrap;gap:16px 30px}
+.topics {list-style:none;font-size:15px;line-height:1.6}
+.topics li {display:grid;grid-template-columns:30% 1fr;gap:22px;padding:20px 0}
+.topics li+li {border-top:1px solid var(--line)}
+.topics h4 {display:flex;gap:12px;font-size:16px}
+.topics h4 span {font-variant-numeric:tabular-nums;color:var(--blue)}
+.topics p {margin:0;line-height:1.7}
+.topics .link-line {margin-top:8px;gap:8px 22px}
+@media (max-width:800px) {
+  .topics li {grid-template-columns:1fr;gap:8px;padding:17px 0}
+}
 .link-line {margin-top:12px;line-height:1.5}
 .group .link-line {margin-top:0}
 
@@ -271,7 +279,7 @@ h4 {font-size:17px;font-weight:650}
   h4 {font-size:15px}
   .article {font-size:15px;padding:22px 18px}
   .grade strong {font-size:13px}
-  .topics,.link-line {gap:14px 20px}
+  .link-line {gap:14px 20px}
   .group .link-line {flex-direction:column;align-items:flex-start}
 }
 @media (max-width:395px) {
@@ -311,7 +319,9 @@ h4 {font-size:17px;font-weight:650}
 .instructor p {font-size:15px}
 .contacts {display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:12px;font-size:15px}
 .people {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 148px);gap:clamp(14px,1.75vw,28px);list-style:none;text-align:center;font-weight:600}
-.people li {display:grid;gap:12px}
+.people li {display:grid;justify-items:center;gap:10px;align-content:start}
+.people small {display:block;color:var(--faint);font-weight:400;margin-top:4px}
+.people .action {font-size:13px;font-weight:500}
 #photo-view {padding:0;border:0;border-radius:15px;color:var(--ink);max-width:92vw;max-height:92vh}
 #photo-view::backdrop {background:#0c192eb8}
 #photo-view>div {display:flex;justify-content:space-between;align-items:center;padding:9px 10px 9px 20px}

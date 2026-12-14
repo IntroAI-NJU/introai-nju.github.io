@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图搜索算法可视化</title>
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg2: #111827;
+  --bg3: #1a2332;
+  --bg4: #243044;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --accent: #38bdf8;
+  --accent2: #0ea5e9;
+  --green: #34d399;
+  --green-dim: #064e3b;
+  --orange: #fb923c;
+  --orange-dim: #7c2d12;
+  --red: #f87171;
+  --pink: #f472b6;
+  --purple: #a78bfa;
+  --yellow: #fbbf24;
+  --border: #1e293b;
+  --border2: #334155;
+
+  --node-default: #334155;
+  --node-stroke-default: #475569;
+  --node-exploring: #0ea5e9;
+  --node-explored: #064e3b;
+  --node-stroke-explored: #34d399;
+  --node-frontier: #7c2d12;
+  --node-stroke-frontier: #fb923c;
+  --node-path: #4f46e5;
+  --node-stroke-path: #818cf8;
+  --node-start: #1e40af;
+  --node-stroke-start: #3b82f6;
+  --node-goal: #831843;
+  --node-stroke-goal: #ec4899;
+
+  --edge-default: #334155;
+  --edge-path: #818cf8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+header h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header p {
+  color: var(--text3);
+  font-size: 13px;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.algo-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border: 1.5px solid var(--border2);
+  border-radius: 8px;
+  background: var(--bg2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.algo-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.algo-btn.active {
+  border-color: var(--accent);
+  color: var(--bg);
+  background: var(--accent);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+}
+
+.main-area {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .main-area { grid-template-columns: 1fr; }
+}
+
+.graph-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  position: relative;
+  min-height: 440px;
+}
+
+.graph-panel svg {
+  width: 100%;
+  height: 420px;
+  display: block;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.info-card h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.info-card h3::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid;
+}
+
+.step-log {
+  max-height: 220px;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.step-log::-webkit-scrollbar { width: 4px; }
+.step-log::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.log-entry {
+  padding: 3px 0;
+  color: var(--text2);
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
+
+.log-entry.expand { color: var(--green); }
+.log-entry.add { color: var(--orange); padding-left: 14px; }
+.log-entry.skip { color: var(--text3); padding-left: 14px; font-style: italic; }
+.log-entry.found { color: var(--accent); font-weight: 600; }
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+.playback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.play-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-size: 16px;
+}
+
+.play-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.play-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.speed-control input[type="range"] {
+  width: 80px;
+  accent-color: var(--accent);
+  height: 3px;
+}
+
+.step-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text3);
+  min-width: 70px;
+  text-align: center;
+}
+
+.result-bar {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.result-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.result-item .label {
+  color: var(--text3);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.result-item .value {
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.path-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.path-node {
+  background: var(--node-path);
+  color: #e0e7ff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.path-arrow {
+  color: var(--text3);
+  font-size: 10px;
+}
+
+.frontier-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 4px;
+  min-height: 20px;
+  line-height: 1.8;
+}
+
+.frontier-item {
+  display: inline-block;
+  background: var(--bg4);
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin: 1px 2px;
+  border: 1px solid var(--border2);
+  font-size: 10px;
+}
+
+.node-text-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  pointer-events: none;
+  fill: #e2e8f0;
+}
+
+.edge-weight {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text3);
+  pointer-events: none;
+}
+
+.h-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  fill: var(--text3);
+  pointer-events: none;
+}
+
+.edge-line {
+  stroke: var(--edge-default);
+  stroke-width: 1.5;
+  transition: stroke 0.4s, stroke-width 0.4s;
+}
+
+.edge-line.on-path {
+  stroke: var(--edge-path);
+  stroke-width: 3;
+}
+
+.graph-node {
+  transition: all 0.4s;
+  cursor: default;
+}
+
+.graph-node circle {
+  transition: fill 0.4s, stroke 0.4s;
+}
+
+.pulse-ring {
+  animation: pulse 1s ease-out;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0% { r: 26; opacity: 0.6; }
+  100% { r: 44; opacity: 0; }
+}
+
+.exploring-glow {
+  animation: glowPulse 0.6s ease-in-out;
+}
+
+@keyframes glowPulse {
+  0% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 12px rgba(14, 165, 233, 0.6)); }
+  100% { filter: drop-shadow(0 0 4px rgba(14, 165, 233, 0.2)); }
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text3);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+}
+.course-home {display:inline-block;color:var(--accent);font-size:14px;margin-bottom:18px;text-decoration:none}
+.course-home:hover {text-decoration:underline}
+.main-area>* {min-width:0}
+@media(max-width:600px){
+  .app {padding:16px 12px}
+  header p {text-wrap:balance;line-height:1.6;color:var(--text2)}
+  .graph-panel {min-height:0;padding:6px}
+  .graph-panel svg {height:auto}
+  .playback,.result-bar {flex-wrap:wrap}
+  .speed-control {margin-left:0}
+  .result-item {max-width:100%;overflow-wrap:anywhere}
+  .algo-btn {padding:8px 12px}
+}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../images/robot.svg">
+</head>
+<body>
+<div class="app">
+  <a class="course-home" href="../../index.html?term=sp2026#calendar">← 人工智能导论 · 2026 春季</a>
+  <header>
+    <h1>Graph Search Visualizer</h1>
+    <p>DFS · BFS · UCS · Greedy · A* — 图搜索算法动态演示</p>
+  </header>
+
+  <div class="controls">
+    <button class="algo-btn" data-algo="dfs">DFS</button>
+    <button class="algo-btn" data-algo="bfs">BFS</button>
+    <button class="algo-btn" data-algo="ucs">UCS</button>
+    <button class="algo-btn" data-algo="greedy">Greedy</button>
+    <button class="algo-btn" data-algo="astar">A*</button>
+  </div>
+
+  <div class="main-area">
+    <div>
+      <div class="graph-panel">
+        <svg id="graphSvg" viewBox="0 0 560 420"></svg>
+      </div>
+      <div class="playback">
+        <button class="play-btn" id="btnReset" title="重置" disabled>⟲</button>
+        <button class="play-btn" id="btnPrev" title="上一步" disabled>◂</button>
+        <button class="play-btn" id="btnPlay" title="播放" disabled>▶</button>
+        <button class="play-btn" id="btnNext" title="下一步" disabled>▸</button>
+        <button class="play-btn" id="btnEnd" title="跳到结尾" disabled>⏭</button>
+        <span class="step-counter" id="stepCounter">—</span>
+        <div class="speed-control">
+          <span>慢</span>
+          <input type="range" id="speedSlider" min="200" max="1500" value="700" step="100">
+          <span>快</span>
+        </div>
+      </div>
+      <div class="result-bar" id="resultBar" style="display:none">
+        <div class="result-item">
+          <div class="label">算法</div>
+          <div class="value" id="resAlgo">—</div>
+        </div>
+        <div class="result-item">
+          <div class="label">扩展节点数</div>
+          <div class="value" id="resExpanded">—</div>
+        </div>
+        <div class="result-item">
+          <div class="label">路径代价</div>
+          <div class="value" id="resCost">—</div>
+        </div>
+        <div class="result-item">
+          <div class="label">路径</div>
+          <div class="value" id="resPath">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-panel">
+      <div class="info-card">
+        <h3>图例</h3>
+        <div class="legend-grid">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--node-start);border-color:var(--node-stroke-start)"></div>起点</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--node-goal);border-color:var(--node-stroke-goal)"></div>终点</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--node-exploring);border-color:#38bdf8"></div>正在扩展</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--node-explored);border-color:var(--node-stroke-explored)"></div>已扩展</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--node-frontier);border-color:var(--node-stroke-frontier)"></div>边缘集合</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--node-path);border-color:var(--node-stroke-path)"></div>最终路径</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>边缘集合</h3>
+        <div class="frontier-display" id="frontierDisplay">选择算法开始</div>
+      </div>
+
+      <div class="info-card">
+        <h3>搜索日志</h3>
+        <div class="step-log" id="stepLog">
+          <div class="empty-state">← 选择一种算法开始演示</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== Graph Data ==========
+const graph = {
+  'Start': [['A', 2], ['B', 3], ['D', 5]],
+  'A':     [['Start', 2], ['C', 4]],
+  'B':     [['Start', 3], ['D', 4]],
+  'C':     [['A', 4], ['D', 1], ['Goal', 2]],
+  'D':     [['Start', 5], ['B', 4], ['C', 1], ['Goal', 5]],
+  'Goal':  [['C', 2], ['D', 5]],
+};
+
+const heuristic = { 'Start': 0, 'A': 2, 'B': 5, 'C': 2, 'D': 1, 'Goal': 0 };
+
+// Node positions for SVG (manually tuned)
+const nodePos = {
+  'Start': { x: 90,  y: 240 },
+  'A':     { x: 200, y: 80 },
+  'B':     { x: 90,  y: 380 },
+  'C':     { x: 330, y: 180 },
+  'D':     { x: 330, y: 340 },
+  'Goal':  { x: 480, y: 120 },
+};
+
+const edges = [];
+const edgeSet = new Set();
+for (const [from, neighbors] of Object.entries(graph)) {
+  for (const [to, w] of neighbors) {
+    const key = [from, to].sort().join('-');
+    if (!edgeSet.has(key)) {
+      edgeSet.add(key);
+      edges.push({ from, to, weight: w });
+    }
+  }
+}
+
+function getNeighbors(node) {
+  return (graph[node] || []).slice().sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+// ========== Search Algorithms (generate step-by-step trace) ==========
+// Each step: { type, node?, neighbor?, cost?, hVal?, fVal?, frontier, explored, currentPath, message }
+
+function traceDFS(start, goal) {
+  const steps = [];
+  const frontier = [[start, [start]]]; // stack
+  const explored = new Set();
+  const frontierNames = [start];
+
+  steps.push({ type: 'init', message: 'DFS: 初始化栈，Start入栈', frontier: [start], explored: new Set(), frontierDetail: [`Start`] });
+
+  while (frontier.length > 0) {
+    const [node, path] = frontier.pop();
+    const popped = node;
+
+    if (explored.has(node)) {
+      steps.push({ type: 'skip', node, message: `弹出 ${node}，已扩展，跳过`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      continue;
+    }
+
+    explored.add(node);
+    steps.push({ type: 'expand', node, path: [...path], message: `扩展 ${node}`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+
+    if (node === goal) {
+      steps.push({ type: 'found', node, path: [...path], message: `找到目标! 路径: ${path.join(' → ')}`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      return steps;
+    }
+
+    const neighbors = getNeighbors(node);
+    // Reversed so that alphabetically smallest ends up on top of stack
+    for (let i = neighbors.length - 1; i >= 0; i--) {
+      const [nb, cost] = neighbors[i];
+      if (!explored.has(nb)) {
+        frontier.push([nb, [...path, nb]]);
+        steps.push({ type: 'add', node, neighbor: nb, cost, message: `  入栈 ${nb}`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      } else {
+        steps.push({ type: 'skip-add', node, neighbor: nb, message: `  跳过 ${nb}（已扩展）`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      }
+    }
+  }
+  return steps;
+}
+
+function traceBFS(start, goal) {
+  const steps = [];
+  const frontier = [[start, [start]]];
+  const explored = new Set([start]);
+
+  steps.push({ type: 'init', message: 'BFS: 初始化队列，Start入队', frontier: [start], explored: new Set([start]), frontierDetail: [`Start`] });
+
+  while (frontier.length > 0) {
+    const [node, path] = frontier.shift();
+
+    steps.push({ type: 'expand', node, path: [...path], message: `扩展 ${node}`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+
+    if (node === goal) {
+      steps.push({ type: 'found', node, path: [...path], message: `找到目标! 路径: ${path.join(' → ')}`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      return steps;
+    }
+
+    for (const [nb, cost] of getNeighbors(node)) {
+      if (!explored.has(nb)) {
+        explored.add(nb);
+        frontier.push([nb, [...path, nb]]);
+        steps.push({ type: 'add', node, neighbor: nb, cost, message: `  入队 ${nb}`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      } else {
+        steps.push({ type: 'skip-add', node, neighbor: nb, message: `  ${nb} 已访问`, frontier: frontier.map(f=>f[0]), explored: new Set(explored), frontierDetail: frontier.map(f=>f[0]) });
+      }
+    }
+  }
+  return steps;
+}
+
+function traceUCS(start, goal) {
+  const steps = [];
+  // frontier: [{cost, node, path}]
+  let frontier = [{ cost: 0, node: start, path: [start] }];
+  const explored = new Set();
+
+  steps.push({ type: 'init', message: 'UCS: 初始化优先队列，Start(g=0)', frontier: [start], explored: new Set(), frontierDetail: [`Start(g=0)`] });
+
+  while (frontier.length > 0) {
+    frontier.sort((a, b) => a.cost - b.cost || a.node.localeCompare(b.node));
+    const { cost, node, path } = frontier.shift();
+
+    if (explored.has(node)) {
+      steps.push({ type: 'skip', node, cost, message: `弹出 ${node}(g=${cost})，已扩展，跳过`,
+        frontier: frontier.map(f => f.node), explored: new Set(explored),
+        frontierDetail: frontier.map(f => `${f.node}(g=${f.cost})`) });
+      continue;
+    }
+
+    explored.add(node);
+    steps.push({ type: 'expand', node, path: [...path], cost, message: `扩展 ${node}，g=${cost}`,
+      frontier: frontier.map(f => f.node), explored: new Set(explored),
+      frontierDetail: frontier.map(f => `${f.node}(g=${f.cost})`) });
+
+    if (node === goal) {
+      steps.push({ type: 'found', node, path: [...path], cost, message: `找到目标! 路径: ${path.join(' → ')}，代价=${cost}`,
+        frontier: frontier.map(f => f.node), explored: new Set(explored),
+        frontierDetail: frontier.map(f => `${f.node}(g=${f.cost})`) });
+      return steps;
+    }
+
+    for (const [nb, ec] of getNeighbors(node)) {
+      if (!explored.has(nb)) {
+        const nc = cost + ec;
+        frontier.push({ cost: nc, node: nb, path: [...path, nb] });
+        steps.push({ type: 'add', node, neighbor: nb, cost: nc, message: `  加入 ${nb}，g=${nc}`,
+          frontier: frontier.map(f => f.node), explored: new Set(explored),
+          frontierDetail: frontier.map(f => `${f.node}(g=${f.cost})`) });
+      }
+    }
+  }
+  return steps;
+}
+
+function traceGreedy(start, goal) {
+  const steps = [];
+  let frontier = [{ h: heuristic[start], node: start, path: [start] }];
+  const explored = new Set();
+
+  steps.push({ type: 'init', message: `Greedy: 初始化，Start(h=${heuristic[start]})`, frontier: [start], explored: new Set(),
+    frontierDetail: [`Start(h=${heuristic[start]})`] });
+
+  while (frontier.length > 0) {
+    frontier.sort((a, b) => a.h - b.h || a.node.localeCompare(b.node));
+    const { h, node, path } = frontier.shift();
+
+    if (explored.has(node)) {
+      steps.push({ type: 'skip', node, message: `弹出 ${node}(h=${h})，已扩展，跳过`,
+        frontier: frontier.map(f => f.node), explored: new Set(explored),
+        frontierDetail: frontier.map(f => `${f.node}(h=${f.h})`) });
+      continue;
+    }
+
+    explored.add(node);
+    steps.push({ type: 'expand', node, path: [...path], message: `扩展 ${node}，h=${h}`,
+      frontier: frontier.map(f => f.node), explored: new Set(explored),
+      frontierDetail: frontier.map(f => `${f.node}(h=${f.h})`) });
+
+    if (node === goal) {
+      steps.push({ type: 'found', node, path: [...path], message: `找到目标! 路径: ${path.join(' → ')}`,
+        frontier: frontier.map(f => f.node), explored: new Set(explored),
+        frontierDetail: frontier.map(f => `${f.node}(h=${f.h})`) });
+      return steps;
+    }
+
+    for (const [nb, ec] of getNeighbors(node)) {
+      if (!explored.has(nb)) {
+        frontier.push({ h: heuristic[nb], node: nb, path: [...path, nb] });
+        steps.push({ type: 'add', node, neighbor: nb, message: `  加入 ${nb}，h=${heuristic[nb]}`,
+          frontier: frontier.map(f => f.node), explored: new Set(explored),
+          frontierDetail: frontier.map(f => `${f.node}(h=${f.h})`) });
+      }
+    }
+  }
+  return steps;
+}
+
+function traceAStar(start, goal) {
+  const steps = [];
+  let frontier = [{ f: heuristic[start], g: 0, node: start, path: [start] }];
+  const explored = new Set();
+
+  steps.push({ type: 'init', message: `A*: 初始化，Start(f=${heuristic[start]}, g=0, h=${heuristic[start]})`, frontier: [start], explored: new Set(),
+    frontierDetail: [`Start(f=${heuristic[start]})`] });
+
+  while (frontier.length > 0) {
+    frontier.sort((a, b) => a.f - b.f || a.node.localeCompare(b.node));
+    const { f, g, node, path } = frontier.shift();
+
+    if (explored.has(node)) {
+      steps.push({ type: 'skip', node, message: `弹出 ${node}(f=${f})，已扩展，跳过`,
+        frontier: frontier.map(x => x.node), explored: new Set(explored),
+        frontierDetail: frontier.map(x => `${x.node}(f=${x.f})`) });
+      continue;
+    }
+
+    explored.add(node);
+    steps.push({ type: 'expand', node, path: [...path], cost: g, message: `扩展 ${node}，f=${f}，g=${g}，h=${heuristic[node]}`,
+      frontier: frontier.map(x => x.node), explored: new Set(explored),
+      frontierDetail: frontier.map(x => `${x.node}(f=${x.f})`) });
+
+    if (node === goal) {
+      steps.push({ type: 'found', node, path: [...path], cost: g, message: `找到目标! 路径: ${path.join(' → ')}，代价=${g}`,
+        frontier: frontier.map(x => x.node), explored: new Set(explored),
+        frontierDetail: frontier.map(x => `${x.node}(f=${x.f})`) });
+      return steps;
+    }
+
+    for (const [nb, ec] of getNeighbors(node)) {
+      if (!explored.has(nb)) {
+        const ng = g + ec;
+        const nf = ng + heuristic[nb];
+        frontier.push({ f: nf, g: ng, node: nb, path: [...path, nb] });
+        steps.push({ type: 'add', node, neighbor: nb, cost: ng, message: `  加入 ${nb}，f=${nf}，g=${ng}，h=${heuristic[nb]}`,
+          frontier: frontier.map(x => x.node), explored: new Set(explored),
+          frontierDetail: frontier.map(x => `${x.node}(f=${x.f})`) });
+      }
+    }
+  }
+  return steps;
+}
+
+// ========== SVG Rendering ==========
+const svg = document.getElementById('graphSvg');
+
+function buildGraph() {
+  svg.innerHTML = '';
+
+  // Defs for arrow markers
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  defs.innerHTML = `<marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--edge-default)"/></marker>`;
+  svg.appendChild(defs);
+
+  // Draw edges
+  for (const e of edges) {
+    const p1 = nodePos[e.from], p2 = nodePos[e.to];
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
+    line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
+    line.classList.add('edge-line');
+    line.id = `edge-${[e.from, e.to].sort().join('-')}`;
+    svg.appendChild(line);
+
+    // Weight label
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const nx = -dy / len * 12, ny = dx / len * 12;
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', mx + nx); txt.setAttribute('y', my + ny);
+    txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'central');
+    txt.classList.add('edge-weight');
+    txt.textContent = e.weight;
+    svg.appendChild(txt);
+  }
+
+  // Draw nodes
+  for (const [name, pos] of Object.entries(nodePos)) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.classList.add('graph-node');
+    g.id = `node-${name}`;
+
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', pos.x); circle.setAttribute('cy', pos.y);
+    circle.setAttribute('r', 26);
+    circle.setAttribute('stroke-width', 2.5);
+
+    if (name === 'Start') {
+      circle.setAttribute('fill', 'var(--node-start)');
+      circle.setAttribute('stroke', 'var(--node-stroke-start)');
+    } else if (name === 'Goal') {
+      circle.setAttribute('fill', 'var(--node-goal)');
+      circle.setAttribute('stroke', 'var(--node-stroke-goal)');
+    } else {
+      circle.setAttribute('fill', 'var(--node-default)');
+      circle.setAttribute('stroke', 'var(--node-stroke-default)');
+    }
+    g.appendChild(circle);
+
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', pos.x); label.setAttribute('y', pos.y);
+    label.setAttribute('text-anchor', 'middle'); label.setAttribute('dominant-baseline', 'central');
+    label.classList.add('node-text-label');
+    label.setAttribute('font-size', name.length > 3 ? '11' : '13');
+    label.textContent = name;
+    g.appendChild(label);
+
+    // h value
+    if (name !== 'Start') {
+      const hLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      hLabel.setAttribute('x', pos.x); hLabel.setAttribute('y', pos.y + 38);
+      hLabel.setAttribute('text-anchor', 'middle');
+      hLabel.classList.add('h-label');
+      hLabel.textContent = `h=${heuristic[name]}`;
+      svg.appendChild(hLabel); // append to svg directly so it's behind nodes
+    }
+
+    svg.appendChild(g);
+  }
+}
+
+function setNodeState(name, state) {
+  const g = document.getElementById(`node-${name}`);
+  if (!g) return;
+  const circle = g.querySelector('circle');
+
+  const states = {
+    'default':   ['var(--node-default)',   'var(--node-stroke-default)'],
+    'start':     ['var(--node-start)',     'var(--node-stroke-start)'],
+    'goal':      ['var(--node-goal)',      'var(--node-stroke-goal)'],
+    'exploring': ['var(--node-exploring)', '#38bdf8'],
+    'explored':  ['var(--node-explored)',  'var(--node-stroke-explored)'],
+    'frontier':  ['var(--node-frontier)',  'var(--node-stroke-frontier)'],
+    'path':      ['var(--node-path)',      'var(--node-stroke-path)'],
+  };
+
+  const [fill, stroke] = states[state] || states['default'];
+  circle.setAttribute('fill', fill);
+  circle.setAttribute('stroke', stroke);
+
+  if (state === 'exploring') {
+    g.classList.add('exploring-glow');
+    // Add pulse ring
+    const pos = nodePos[name];
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ring.setAttribute('cx', pos.x); ring.setAttribute('cy', pos.y);
+    ring.setAttribute('r', 26);
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', '#38bdf8');
+    ring.setAttribute('stroke-width', 2);
+    ring.classList.add('pulse-ring');
+    svg.appendChild(ring);
+    setTimeout(() => ring.remove(), 1000);
+  } else {
+    g.classList.remove('exploring-glow');
+  }
+}
+
+function setEdgePath(from, to, on) {
+  const key = [from, to].sort().join('-');
+  const line = document.getElementById(`edge-${key}`);
+  if (line) {
+    if (on) line.classList.add('on-path');
+    else line.classList.remove('on-path');
+  }
+}
+
+function resetGraphVisual() {
+  for (const name of Object.keys(nodePos)) {
+    if (name === 'Start') setNodeState(name, 'start');
+    else if (name === 'Goal') setNodeState(name, 'goal');
+    else setNodeState(name, 'default');
+  }
+  document.querySelectorAll('.edge-line').forEach(l => l.classList.remove('on-path'));
+}
+
+// ========== Playback Engine ==========
+let currentSteps = [];
+let currentStepIdx = -1;
+let playInterval = null;
+let currentAlgo = null;
+
+const algoNames = { dfs: 'DFS', bfs: 'BFS', ucs: 'UCS', greedy: 'Greedy', astar: 'A*' };
+const algoFns = { dfs: traceDFS, bfs: traceBFS, ucs: traceUCS, greedy: traceGreedy, astar: traceAStar };
+
+function getSpeed() { return 1700 - parseInt(document.getElementById('speedSlider').value); }
+
+function renderStep(idx) {
+  resetGraphVisual();
+  const logEl = document.getElementById('stepLog');
+  const frontierEl = document.getElementById('frontierDisplay');
+  logEl.innerHTML = '';
+
+  // Replay visual state up to idx
+  let lastExplored = new Set();
+  let lastFrontier = [];
+  let lastFrontierDetail = [];
+  let expandingNode = null;
+  let foundPath = null;
+
+  for (let i = 0; i <= idx; i++) {
+    const step = currentSteps[i];
+    if (step.explored) lastExplored = new Set(step.explored);
+    if (step.frontier) lastFrontier = [...step.frontier];
+    if (step.frontierDetail) lastFrontierDetail = [...step.frontierDetail];
+
+    if (step.type === 'expand') expandingNode = step.node;
+    if (step.type === 'found') foundPath = step.path;
+
+    // Log entries
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    if (step.type === 'expand') div.classList.add('expand');
+    else if (step.type === 'add') div.classList.add('add');
+    else if (step.type === 'skip' || step.type === 'skip-add') div.classList.add('skip');
+    else if (step.type === 'found') div.classList.add('found');
+    div.textContent = step.message;
+    div.style.animationDelay = '0s';
+    logEl.appendChild(div);
+  }
+
+  // Apply visual state
+  for (const name of lastExplored) {
+    setNodeState(name, 'explored');
+  }
+  for (const name of lastFrontier) {
+    if (!lastExplored.has(name)) {
+      setNodeState(name, 'frontier');
+    }
+  }
+
+  // Current expanding node
+  const currentStep = currentSteps[idx];
+  if (currentStep && currentStep.type === 'expand') {
+    setNodeState(currentStep.node, 'exploring');
+  }
+
+  // Always show start/goal identity
+  if (!lastExplored.has('Start') && !lastFrontier.includes('Start')) setNodeState('Start', 'start');
+  if (!lastExplored.has('Goal') && !lastFrontier.includes('Goal')) setNodeState('Goal', 'goal');
+
+  // Show path if found
+  if (foundPath) {
+    for (const n of foundPath) setNodeState(n, 'path');
+    for (let i = 0; i < foundPath.length - 1; i++) {
+      setEdgePath(foundPath[i], foundPath[i + 1], true);
+    }
+    showResult(foundPath, currentStep?.cost);
+  } else {
+    document.getElementById('resultBar').style.display = 'none';
+  }
+
+  // Frontier display
+  if (lastFrontierDetail.length > 0) {
+    frontierEl.innerHTML = lastFrontierDetail.map(s => `<span class="frontier-item">${s}</span>`).join(' ');
+  } else {
+    frontierEl.textContent = currentStep?.type === 'found' ? '已清空' : '空';
+  }
+
+  // Scroll log
+  logEl.scrollTop = logEl.scrollHeight;
+
+  document.getElementById('stepCounter').textContent = `${idx + 1} / ${currentSteps.length}`;
+}
+
+function showResult(path, cost) {
+  const bar = document.getElementById('resultBar');
+  bar.style.display = 'flex';
+  document.getElementById('resAlgo').textContent = algoNames[currentAlgo];
+  document.getElementById('resExpanded').textContent = currentSteps.filter(s => s.type === 'expand').length;
+
+  if (cost !== undefined && cost !== null) {
+    document.getElementById('resCost').textContent = cost;
+  } else {
+    // Calculate cost from path
+    let c = 0;
+    for (let i = 0; i < path.length - 1; i++) {
+      for (const [nb, w] of graph[path[i]]) {
+        if (nb === path[i+1]) { c += w; break; }
+      }
+    }
+    document.getElementById('resCost').textContent = c;
+  }
+
+  const pathEl = document.getElementById('resPath');
+  pathEl.innerHTML = '';
+  const container = document.createElement('div');
+  container.className = 'path-display';
+  path.forEach((n, i) => {
+    const span = document.createElement('span');
+    span.className = 'path-node';
+    span.textContent = n;
+    container.appendChild(span);
+    if (i < path.length - 1) {
+      const arrow = document.createElement('span');
+      arrow.className = 'path-arrow';
+      arrow.textContent = '→';
+      container.appendChild(arrow);
+    }
+  });
+  pathEl.appendChild(container);
+}
+
+function stopPlay() {
+  if (playInterval) { clearInterval(playInterval); playInterval = null; }
+  document.getElementById('btnPlay').textContent = '▶';
+}
+
+function startAlgo(algo) {
+  stopPlay();
+  currentAlgo = algo;
+  currentSteps = algoFns[algo]('Start', 'Goal');
+  currentStepIdx = -1;
+
+  // Update buttons
+  document.querySelectorAll('.algo-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.algo-btn[data-algo="${algo}"]`).classList.add('active');
+
+  // Enable playback
+  document.getElementById('btnReset').disabled = false;
+  document.getElementById('btnPrev').disabled = false;
+  document.getElementById('btnPlay').disabled = false;
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnEnd').disabled = false;
+
+  resetGraphVisual();
+  document.getElementById('stepLog').innerHTML = '<div class="empty-state">按 ▶ 播放或 ▸ 单步执行</div>';
+  document.getElementById('frontierDisplay').textContent = '就绪';
+  document.getElementById('resultBar').style.display = 'none';
+  document.getElementById('stepCounter').textContent = `0 / ${currentSteps.length}`;
+}
+
+// Button handlers
+document.querySelectorAll('.algo-btn').forEach(btn => {
+  btn.addEventListener('click', () => startAlgo(btn.dataset.algo));
+});
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  stopPlay();
+  if (currentStepIdx < currentSteps.length - 1) {
+    currentStepIdx++;
+    renderStep(currentStepIdx);
+  }
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  stopPlay();
+  if (currentStepIdx > 0) {
+    currentStepIdx--;
+    renderStep(currentStepIdx);
+  }
+});
+
+document.getElementById('btnPlay').addEventListener('click', () => {
+  if (playInterval) {
+    stopPlay();
+    return;
+  }
+  if (currentStepIdx >= currentSteps.length - 1) {
+    currentStepIdx = -1;
+    resetGraphVisual();
+  }
+  document.getElementById('btnPlay').textContent = '⏸';
+  playInterval = setInterval(() => {
+    if (currentStepIdx < currentSteps.length - 1) {
+      currentStepIdx++;
+      renderStep(currentStepIdx);
+    } else {
+      stopPlay();
+    }
+  }, getSpeed());
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  stopPlay();
+  currentStepIdx = -1;
+  resetGraphVisual();
+  document.getElementById('stepLog').innerHTML = '<div class="empty-state">按 ▶ 播放或 ▸ 单步执行</div>';
+  document.getElementById('frontierDisplay').textContent = '就绪';
+  document.getElementById('resultBar').style.display = 'none';
+  document.getElementById('stepCounter').textContent = `0 / ${currentSteps.length}`;
+});
+
+document.getElementById('btnEnd').addEventListener('click', () => {
+  stopPlay();
+  currentStepIdx = currentSteps.length - 1;
+  renderStep(currentStepIdx);
+});
+
+document.getElementById('speedSlider').addEventListener('input', () => {
+  if (playInterval) {
+    stopPlay();
+    document.getElementById('btnPlay').click();
+  }
+});
+
+// Init
+buildGraph();
+</script>
+</body>
+</html>

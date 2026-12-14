@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alpha-Beta 剪枝交互演示</title>
+<link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" type="image/svg+xml" href="../../../images/robot.svg">
+</head>
+  <body>
+    <div class="page-shell">
+  <a class="course-home" href="../../../index.html?term=sp2026#calendar">← 人工智能导论 · 2026 春季</a>
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Alpha-Beta Pruning Demo</p>
+          <h1>Alpha-Beta 剪枝演示</h1>
+          <p class="hero-text">
+            搜索按图片中的从左到右顺序展开。页面会持续维护每个内部节点的
+            <code>alpha / beta</code>，并在 <code>g</code> 分支和 <code>l</code>
+            子树被剪掉时打上叉号。
+          </p>
+        </div>
+
+        <div class="hero-card">
+          <div class="metric">
+            <span>当前步</span>
+            <strong id="step-counter">0 / 0</strong>
+          </div>
+          <div class="metric">
+            <span>根节点值</span>
+            <strong id="best-value">-</strong>
+          </div>
+          <div class="metric">
+            <span>直接剪枝分支</span>
+            <strong id="pruned-branches">无</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel tree-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>搜索树</h2>
+              <p>沿边上的字母 a–n 查看搜索顺序。</p>
+            </div>
+            <div class="legend">
+              <button id="view-tree" type="button" aria-pressed="false">放大查看</button>
+              <span><i class="dot current"></i>当前搜索路径</span>
+              <span><i class="dot visited"></i>已访问</span>
+              <span><i class="dot pruned"></i>已剪枝</span>
+            </div>
+          </div>
+
+          <div class="tree-stage">
+            <div class="tree-canvas">
+              <svg id="tree-svg" class="tree-svg" viewBox="0 0 1000 740" aria-hidden="true"></svg>
+              <div id="tree-overlay" class="tree-overlay"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-column">
+          <section class="panel controls-panel">
+            <div class="panel-heading">
+              <h2>控制</h2>
+              <p>可以单步演示，也可以自动播放。</p>
+            </div>
+
+            <div class="action-row">
+              <button id="prev-btn" class="ghost-btn">上一步</button>
+              <button id="step-btn" class="primary-btn">下一步</button>
+              <button id="autoplay-btn" class="secondary-btn">自动播放</button>
+              <button id="reset-btn" class="ghost-btn">重置</button>
+            </div>
+
+            <div class="control-group">
+              <label class="slider-label" for="speed-range">
+                自动播放速度
+                <strong id="speed-label">1.0x</strong>
+              </label>
+              <input id="speed-range" type="range" min="0.5" max="2.5" step="0.5" value="1" />
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-card">
+                <span>当前路径</span>
+                <strong id="current-path">root</strong>
+              </div>
+              <div class="mini-card">
+                <span>访问叶子</span>
+                <strong id="visited-leaves">0 / 8</strong>
+              </div>
+              <div class="mini-card">
+                <span>Root alpha / beta</span>
+                <strong id="root-bounds">-inf / +inf</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel explanation-panel">
+            <div class="panel-heading">
+              <h2>步骤解说</h2>
+              <p>每一步都说明边界为何变化，为什么能剪枝。</p>
+            </div>
+
+            <div class="status-chip" id="step-tag">准备开始</div>
+            <h3 id="step-title">点击“下一步”开始</h3>
+            <p id="step-description">
+              根节点是 MAX，第二层是 MIN，第三层又是 MAX。按从左到右搜索时，左侧子树先把根节点
+              alpha 提升到 10，随后右侧子树会因为 beta 降到 2 而直接剪掉整条 l 子树。
+            </p>
+          </section>
+
+          <section class="panel log-panel">
+            <div class="panel-heading">
+              <h2>执行日志</h2>
+              <p>适合课堂上边演示边讲，也方便回看每一次更新。</p>
+            </div>
+            <div id="log-list" class="log-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

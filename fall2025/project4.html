@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 4 · 机器学习 · 2025 秋季 · 南京大学人工智能导论</title>
+  <meta name="description" content="用多层感知机识别手写数字，并搭建基于 k 近邻算法的分类系统。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=fall2025#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=fall2025#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 4</span><span>2025 秋季</span><span>2025.11.30 截止</span></div>
+      <h1>机器学习</h1>
+      <p>用多层感知机识别手写数字，并搭建基于 k 近邻算法的分类系统。</p>
+      <div class="downloads"><a class="download" href="files/lab4.zip" download><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg>lab4.zip</a></div>
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">简介</a>
+<a href="#section-2" class="level-2">题目1: 神经网络实践 [55pts]</a>
+<a href="#section-3" class="level-3">任务要求</a>
+<a href="#section-4" class="level-3">评分标准</a>
+<a href="#section-5" class="level-2">题目2： 机器学习系统实践[45pts]</a>
+<a href="#section-6" class="level-3">任务要求及评分标准</a>
+<a href="#section-7" class="level-2">测试环境</a>
+<a href="#section-8" class="level-2">代码提交与评分</a>
+<a href="#section-9" class="level-2">学术诚信</a>
+<a href="#section-10" class="level-2">致谢</a>
+      </nav>
+      <article>
+
+                    <p><img alt="Machine Learning" src="staff/minist.png"></p>
+
+                    <h2 id="section-1">简介</h2>
+                    <p>在这个项目中,我们将实现简单的机器学习模型，并且对其在数据集上进行进行训练和评测。</p>
+
+                     本次作业所需的文件为：<a href="files/lab4.zip">lab4.zip</a>
+
+                    <p>本次实验中包含以下几个文件:</p>
+
+                    <div class="code-container">
+
+<pre><code class="language-bash">lab4/
+├── data  # 包含需要用到的数据，不需要做任何改动
+├── lab4_1.ipynb  # 题目一的ipynb文件，后续将在里面复现一个基于torch实现的多层感知机
+└── lab4_2.ipynb  # 题目二的ipynb文件，后续将在里面实现一个基于knn的完整机器学习系统</code></pre>
+                    </div>
+
+                    <h2 id="section-2">题目1: 神经网络实践 [55pts] </h2>
+                    <div class="notice">
+                        <ul>
+                            <li>本题为一道编程题，需在不使用现有神经网络库的前提下，从零编程实现一个多层前馈神经网络，进行手写数字识别任务。本题使用的数据集为手写数字识别<a href="https://www.tensorflow.org/datasets/catalog/mnist" target="_blank" rel="noopener noreferrer">mnist数据集</a>。</li>
+                        </ul>
+
+                    </div>
+                    <p>请参见lab4_1.ipynb文件中的提示来完成相关的代码。这份工程的功能包括：</p>
+                        <ul>
+                            <li>手写数字识别mnist数据集预处理（已实现）</li>
+                            <li>训练基于pytorch实现的多层前馈神经网络对mnist数据集分类（已实现）</li>
+                            <li>训练从零实现的相同多层前馈神经网络对mnist数据集分类<b> <strong>（待实现）</strong></b></li>
+                        </ul>
+
+                    <h3 id="section-3">任务要求</h3>
+                    <p>本题需要在不使用现有神经网络库api（sklearn、pytorch、tenserflow等等库的相关api，例如只能使用numpy的ndarray、pytorch的tensor等等而不能使用torch.nn或者torch.optim）的前提下, 复现lab4_1.ipynb 中利用PyTorch 库编写的一段多层前馈神经网络代码, 要求:</p>
+                    <ul>
+                            <li>保持网络结构一致;</li>
+                            <li>保持损失函数一致;</li>
+                            <li>保持batch_size, learning_rate, epochs等超参数一致。</li>
+                            <li>保持前向传播和反向传播过程一致。</li>
+                    </ul>
+
+                    <p>具体来说需要实现框架中四个函数（四个<code>TODO</code>）：<code>actDerivation</code>、<code>forward</code>、<code>loss</code>、 <code>backward</code>，具体功能和要求参见代码注释以及如下表格：</p>
+                    <table>
+                        <thead><tr><th>函数</th><th>预期行为</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>actDerivation</code></td><td>此函数是激活函数（题中为ReLU）的导数，在代码框架中预期返回输入向量的导数向量。</td></tr>
+                            <tr><td><code>forward</code></td><td>此函数是神经网络的前向传播方法，在代码框架中预期根据输入算出神经网络各个隐层状态，也即更新<code>self.x</code>即可，不需要有返回值。完整的预测类别过程在方法外已由<code>out = np.argmax(self.x[-1], axis=1)</code>实现。</td></tr>
+                            <tr><td><code>loss</code></td><td>此函数神经网络损失函数，根据预测值<code>y_pred</code>和真实值<code>y_real</code>计算损失（题中为分类任务的交叉熵损失）并返回此值。主要用于损失的汇报，不一定会在反向传播中用到。</td></tr>
+                            <tr><td><code>backward</code></td><td>此函数是神经网络梯度反向传播函数，根据预测值<code>y_pred</code>和神经网络各层隐状态计算神经网络各层参数的梯度，也即最终需要更新<code>self.grad_w</code>和<code>self.grad_b</code>即可，不需要返回任何值和其他额外操作，后续参数的更新已经由<code>update</code>函数实现。</td></tr>
+                        </tbody>
+                    </table>
+                    <h3 id="section-4">评分标准</h3>
+                    <p>我们会重新运行你所提交的.ipynb文件, 具体评分标准如下:</p>
+                    <ul>
+                            <li>5/55: 复现的代码保持了网络结构、损失函数以及各超参数一致，且可正常运行;</li>
+                            <li>10/55: 复现的代码中actDerivation逻辑正确;</li>
+                            <li>25/55: 复现的代码中forward函数前向传播过程逻辑正确;</li>
+                            <li>30/55: 复现的代码中loss函数损失计算过程逻辑正确;</li>
+                            <li>35/55: 复现的代码可在5min内迭代完规定的epochs轮数;</li>
+                            <li>55/55: backward过程逻辑实现基本正确，具体来说需要：运行结果中running_loss整体为下降趋势,运行结果中最后一轮的running_acc 超过93%;</li>
+                    </ul>
+
+                    <h2 id="section-5">题目2： 机器学习系统实践[45pts]</h2>
+                    <div class="notice">
+                        <ul>
+                            <li>本题为一道编程题，旨在实现一个完整的机器学习系统。需要实践完成分类器实现、指标计算、验证集参数选择、交叉验证、不均衡数据集指标计算等等步骤。</li>
+                            <li>考虑到本次作业的程序计算时间和任务数据量，本题选用<a href="https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html#svmguide1" target="_blank" rel="noopener noreferrer">svmguide1数据集</a>，因其每个样本仅有四个特征，且训练集样本数相对适中。</li>
+                        </ul>
+
+                    </div>
+                    <p>请参见lab4_2.ipynb文件中的提示来完成相关的代码。这份工程的功能包括：</p>
+                        <ul>
+                            <li>数据集读取 （已实现）</li>
+                            <li>训练集与验证集的划分 （已实现）</li>
+                            <li>实现一个knn分类器<b><strong>（待实现，10pts）</strong></b></li>
+                            <li>实现准确率（accuracy）评估指标<b> <strong>（待实现，5pts）</strong></b></li>
+                            <li>根据验证集进行超参数选择<b> <strong>（待实现，5pts）</strong></b></li>
+                            <li>实现5折交叉验证进行超参数选择 <b> <strong>（待实现，10pts）</strong></b></li>
+                            <li>确定超参数后完成在测试集上的测试 <b> <strong>（待实现，5pts）</strong></b></li>
+                            <li>针对不均衡数据集，实现precision, recall, F1 score的计算<b> <strong>（待实现，10pts）</strong></b></li>
+                        </ul>
+                    <h3 id="section-6">任务要求及评分标准</h3>
+                    <p>需要在不使用现有机器学习库api（sklearn）的前提下, 实现以上功能待实现功能，分数分配如上所示。</p>
+
+                    <h2 id="section-7">测试环境</h2>
+                    <p>以下为测试环境采用的版本:</p>
+                    <ul>
+                            <li>Python: 3.9.19</li>
+                            <li>PyTorch: 2.6.0</li>
+                            <li>Numpy: 1.26.4</li>
+                    </ul>
+                    <p>你可以使用你喜欢的任意版本, 只需确保你的代码能顺利运行。</p>
+                    <h2 id="section-8">代码提交与评分</h2>
+                    <p>请打包提交<b>lab4_1.ipynb和lab4_2.ipynb</b>代码文件，如果有需要额外补充的实验报告可以直接在ipynb中编写。最终提交的压缩包需要命名为"学号_姓名.zip"。</p>
+
+                    <p>本次作业的完成与提交过程中，有问题可以找助教 葛凌岳 沟通。</p>
+
+                    <h2 id="section-9">学术诚信</h2>
+                    <p>允许同学之间的相互讨论，但是署你名字的工作必须由你完成，必须独立完成作业的书写过程。</p>
+                    <p>如果发现作业之间高度相似将被判定为互相抄袭行为， 抄袭和被抄袭双方的成绩都将被取消。因此请主动防止自己的作业被他人抄袭。</p>
+
+                    <h2 id="section-10">致谢</h2>
+                    <p>本次项目相关代码基于<a href="https://www.lamda.nju.edu.cn/ML2025Spring/" target="_blank" rel="noopener noreferrer">周志华老师的《机器学习导论》</a>和<a href="https://cs.nju.edu.cn/wujx/teaching_PR.html" target="_blank" rel="noopener noreferrer">吴建鑫老师的《模式识别与计算机视觉》课程</a>改写。感谢他们为社区做出的指导与贡献。</p>
+                </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=fall2025#assignments">← 2025 秋季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

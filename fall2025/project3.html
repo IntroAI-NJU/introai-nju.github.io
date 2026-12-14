@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 3 · 强化学习 · 2025 秋季 · 南京大学人工智能导论</title>
+  <meta name="description" content="在网格世界中测试价值迭代和 Q 学习，再让吃豆人学习行动策略。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=fall2025#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=fall2025#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 3</span><span>2025 秋季</span><span>2025.11.03 截止</span></div>
+      <h1>强化学习</h1>
+      <p>在网格世界中测试价值迭代和 Q 学习，再让吃豆人学习行动策略。</p>
+      <div class="downloads"><a class="download" href="files/lab3_stu.zip" download><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg>lab3_stu.zip</a></div>
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">简介</a>
+<a href="#section-2" class="level-3">你需要编辑的文件</a>
+<a href="#section-3" class="level-3">你可能需要阅读的文件</a>
+<a href="#section-4" class="level-2">题目1: 有模型学习-价值迭代方法</a>
+<a href="#section-5" class="level-2">题目2：策略选择</a>
+<a href="#section-6" class="level-2">题目3： 免模型学习:Q-Learning方法</a>
+<a href="#section-7" class="level-2">题目4（附加题）： 深度强化学习-DQN</a>
+<a href="#section-8" class="level-2">代码提交与评分</a>
+<a href="#section-9" class="level-2">学术诚信</a>
+<a href="#section-10" class="level-2">致谢</a>
+      </nav>
+      <article>
+
+                    <p><img alt="Pacman in a maze" src="staff/gridworld.png"></p>
+
+                    <h2 id="section-1">简介</h2>
+                    <p>在这个项目中,我们将实现值迭代(Value Iteration)和Q学习(Q-learning)。我们将首先在Gridworld中测试你的智能体,然后将它们应用到吃豆人的具体游戏中。</p>
+                    本次作业所需的文件为：<a href="files/lab3_stu.zip">lab3_stu.zip</a>
+
+                    <h3 id="section-2">你需要编辑的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>valueIterationAgents.py</code></td><td>一个用于解决基于价值迭代的有模型学习(MDP模型)。</td></tr>
+                            <tr><td><code>qlearningAgents.py</code></td><td>用于 Gridworld、和Pacman 的Q-learning 智能体。</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 id="section-3">你可能需要阅读的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>mdp.py</code></td><td>定义了通用MDP的方法。</td></tr>
+                            <tr><td><code>learningAgents.py</code></td><td>定义了你的智能体需要继承的基类 ValueEstimationAgent 和 QLearningAgent。</td></tr>
+                            <tr><td><code>util.py</code></td><td>包含一些实用工具,特别是 util.Counter,对Q-learning 很有帮助。</td></tr>
+                            <tr><td><code>gridworld.py</code></td><td>Gridworld 的实现代码。</td></tr>
+                            <tr><td><code>featureExtractors.py</code></td><td>用于为(状态,动作)对提取特征的类。供近似Q-learning 智能体使用。</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h2 id="section-4">题目1: 有模型学习-价值迭代方法</h2>
+                    <p>在开始这一小节之前,我们先来了解一下将要面对的简单环境 Gridworld。这是一个经典的强化学习环境,你可以把它想象成一个简单的棋盘或迷宫。在这个由方格组成的世界里,有一个用蓝点表示的智能体。</p>
+                    <p>它的任务是在格子之间移动,目标是找到通往“出口”(能获得奖励的地方)的最佳路径,同时可能需要避开“悬崖”(会受到惩罚的陷阱)。</p>
+                    <p>我们将首先尝试采用价值迭代的方法让智能体找到出口。首先,以手动控制模式运行 Gridworld,你可以使用方向键进行操作:</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python gridworld.py -m</code></pre>
+                    </div>
+                    <p>注意,我们为智能体的移动添加了默认的噪声值0.2。当你按下键盘的“上”键时,智能体只有80%的概率会真正向北移动。剩下分别有10%的概率向西或向东移动。(注意,它有0%的概率朝完全相反的方向移动)</p>
+                    <p>你可以通过运行以下命令查看所有可用的智能体模拟选项。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python gridworld.py -h</code></pre>
+                    </div>
+                    <p>下面回顾一下我们在<code>价值迭代:公主营救</code>这一小节ppt中讲到的价值迭代的状态更新方程:</p>
+                    <p class="formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>a</mi></munder><munder><mo>∑</mo><mrow><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>P</mi><mrow><mi>s</mi><mi>a</mi></mrow></msub><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>r</mi><mrow><mi>s</mi><mi>a</mi></mrow></msub><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>+</mo><mi>y</mi><msup><mi>V</mi><mi>π</mi></msup><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">V(s)=\max_{a}\sum_{s^{\prime}\in S}P_{sa}(s^{\prime})(r_{sa}(s^{\prime})+yV^{\pi}(s^{\prime}))</annotation></semantics></math></span>
+</p><p>我们将该方法在我们的GridWorld中实现。请按如下步骤在 <code>valueIterationAgents.py</code> 文件中编写一个价值迭代智能体 <code>ValueIterationAgent</code>:</p>
+                    <div class="notice">
+                      <p><strong>注意:</strong> <code>self.values = util.Counter()</code>我们将所有value值存储于该数据结构。</p>
+                    </div>
+                    <ul>
+                        <li>
+                            <p><code>computeQValueFromValues (state, action)</code>:根据 <code>self.values</code> 给出的价值函数返回 (state, action)对的Q值</p>
+                            <p>提示:查看 <code>self.mdp.getTransitionStatesAndProbs</code> 的具体实现,并在Q值计算中使用它。</p>
+                            <div class="code-container">
+
+<pre><code class="language-python">def computeQValueFromValues (self, state, action):
+    """
+    Compute the Q-value of action in state from the
+    value function stored in self.values.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                        </li>
+                        <li>
+                            <p><code>runvalueIteration</code> 函数用以实现价值迭代。</p>
+                             <div class="code-container">
+
+<pre><code class="language-python">def runvalueIteration (self):
+    for i in np.arange(0, self.iterations):
+        next_values = util.Counter()
+        for state in self.mdp.getStates():
+            "*** YOUR CODE HERE ***"
+    self.values = next_values</code></pre>
+                            </div>
+                        </li>
+                        <li>
+                            <p><code>computeActionFromValues (state)</code>:根据 <code>self.values</code> 给出的价值函数计算最佳动作。</p>
+                            <p>提示:你需要借助 <code>self.mdp.getPossibleActions</code> 函数获取所有可能的动作。</p>
+                             <div class="code-container">
+
+<pre><code class="language-python">def computeActionFromValues (self, state):
+    """
+    The policy is the best action in the given state
+    according to the values currently stored in self.values.
+
+    You may break ties any way you see fit. Note that if
+    there are no legal actions, which is the case at the
+    terminal state, you should return None.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="notice">
+                      <p><strong>请注意:</strong> 这里的价值迭代智能体并不是一个强化学习智能体。因此,运行时设定的参数实质是在其初始规划阶段应运行的价值迭代次数(<code>-i</code> 选项指定)。<code>ValueIterationAgent</code> 在构造时会接收一个 MDP模型,并运行指定次数的迭代。</p>
+                    </div>
+                    <p>当你实现好后,运行下面的命令验证你的实现。当GridWorld窗口出现后,<b>按任意键</b>即可看到迭代两步后Value值。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python gridworld.py -a value -i 2</code></pre>
+                    </div>
+                    <p>请在你的实验报告中给出下列问题的<b>简要推导与计算</b>:</p>
+                    <p><b>迭代2次后,如何算得(2,2)方格向东的action的Q-Value值是多少?</b></p>
+                    <p></p>如果你的代码实现与理论推导均正确，实验观测结果应当与你的计算结果一致。
+                    <div class="notice">
+                      <p><strong>请注意:</strong> 在价值计算中，我们约定：左下角的方格为坐标原点(0,0), 向东(向右)和向北(向上)分别为x轴正方向和y轴正方向。折扣因子是 0.9。绿色出口（坐标(3,2)）奖励为+1，红色陷阱（坐标(3,1)）奖励为-1。所有其他状态的“生存奖励”为0。智能体每一次移动时，有80%的概率朝预定方向移动，有0%的概率朝与预定方向相反的反向移动，分别有10%的概率朝另外两个方向移动。若移动方向为墙体，则反弹回原来位置。</p>
+                    </div>
+                    <p>以下命令会迭代计算100次,并尝试测试10次智能体。现在你应该观察到智能体均可以到达出口。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python gridworld.py -a value -i 100 -k 10</code></pre>
+                    </div>
+
+                    <h2 id="section-5">题目2：策略选择</h2>
+                    <p>我们考虑 <code>DiscountGrid</code> 的GridWorld地图: 这个网格有两个带有正收益的终止状态(中间行):一个收益为+1的近处出口和一个收益为+10的远处出口。网格的底行是由带有负收益的终止状态组成的“悬崖”区域;每个状态的收益为-10。起始状态是黄色的方块。</p>
+                    <p>在这个问题中,你需要为MDP选择折扣率(discount)、噪声 (noise)和生存奖励(living reward)的参数设置,以产生几种不同类型的最优策略。你需要尝试生成的策略类型如下:</p>
+                    <ol>
+                        <li>偏好近处出口(+1),冒险走悬崖(-10)</li>
+                        <li>偏好近处出口(+1),但避开悬崖(-10)</li>
+                        <li>偏好远处出口(+10),冒险走悬崖(-10)</li>
+                        <li>偏好远处出口(+10),但避开悬崖(-10)</li>
+                        <li>避开所有出口和悬崖(即回合永远不结束)</li>
+                    </ol>
+                    <p>在 <code>analysis.py</code> 文件中, <code>question2a()</code> 到 <code>question2e()</code>每个函数都应该返回一个包含三个元素的元组<code>(discount, noise, living reward)</code>。</p>
+
+                    <p>请在你的实验报告中<b>简单阐明</b>你是如何针对不同策略类型设计不同参数的。</p>
+
+                    <p>要查看一组参数最终产生的行为,可以运行以下命令:</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python gridworld.py -g DiscountGrid -a value --discount [你的折扣率] --noise [你的噪声] --livingReward [你的生存奖励]</code></pre>
+                    </div>
+                    <p>你可以使用自动化评分器验证你的答案:</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python autograder.py -q q2</code></pre>
+                    </div>
+
+                    <h2 id="section-6">题目3： 免模型学习:Q-Learning方法</h2>
+                    <p>回顾课堂上提到的有模型学习和无模型学习。</p>
+                    <p>在前面的问题中,我们实现了价值迭代。这是一种典型的“有模型”(model-based)的学习方法。事实上,在整个过程中,我们的价值迭代智能体实际上并不从环境中获得的反馈学习。相反,它通过思考其MDP 模型来得出一个完整的策略,然后才与真实环境互动。</p>
+                    <p>而Q-Learning的思路与 Value Iteration 有一些类似,但它是一种模型无关的(model-free)算法,使用Q-Learning 的时候我们的 agent 无需事先知道当前环境中的State, Action 等 MDP 四元组内容。</p>
+                    <p>在使用 Value Iteration 的时候,我们需要在每一个 episode 对所有的State 和Action 进行更新,但在实际问题中 State 的数量可能非常多以致于我们不可能遍历完所有的状态,这时候我们可以借助Q-Learning,在对于环境未知的前提下,不断地与环境进行交互和探索,计算出有限的环境样本中Q-Value,并维护一个Q-Table:</p>
+                    <p>在刚开始时,agent 对于环境一无所知,因此Q-Table 应该被初始化为一个零矩阵。也即 <code>self.Q_value = util.Counter()</code></p>
+                    <p>现在你将编写一个Q-learning 智能体。这个智能体在构建时无需构建复杂的MDP模型,而是通过与环境的互动,在 <code>update</code> 方法中与环境不断交互试错学习。<code>qlearningAgents.py</code> 中已经为你提供了一个<code>QLearningAgent</code>的框架。你需要按如下步骤逐步实现函数:</p>
+                    <ul>
+                        <li>
+                            <p><code>getQvalue</code>:从Q-Table中直接取出Q值。重要提示:确保在你后续函数中,你只通过调用 <code>getQValue</code> 来访问Q值。</p>
+                            <div class="code-container">
+
+<pre><code class="language-python">def getQValue(self, state, action):
+    """
+    Returns Q(state, action)
+    Should return 0.0 if we have never seen a state
+    or the Q node value otherwise
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                        </li>
+                        <li>
+                            <p><code>computeValueFromQValues</code>:计算当前状态的Value值。提示:你需要借助 <code>getLegalActions</code> 函数获取所有可能的action,并注意当action为空时的处理。</p>
+                             <div class="code-container">
+
+<pre><code class="language-python">def computeValueFromQValues (self, state):
+    """
+    Returns max_action Q(state, action)
+    where the max is over legal actions. Note that if
+    there are no legal actions, which is the case at the
+    terminal state, you should return a value of 0.0.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                        </li>
+                        <li>
+                            <p><code>computeActionFromQValues</code>:获取当前状态的Action。提示: 当action为空时,注意返还None。为了获得更好的效果,当有多个action的Q值均为最佳时,你应该在其中随机选取一个。你或许可以使用 <code>random.choice()</code>函数。</p>
+                             <div class="code-container">
+
+<pre><code class="language-python">def computeActionFromQValues (self, state):
+    """
+    Compute the best action to take in a state. Note that if there
+    are no legal actions, which is the case at the terminal state,
+    you should return None.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                        </li>
+                         <li>
+                            <p><code>update</code>: 最后,我们应当根据实时的交互和反馈,更新Q值表相关参数。我们按照Q-Learning的更新公式更新Q值表:</p>
+                            <p class="formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>←</mo><mi>Q</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>α</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mrow><mi>s</mi><mi>a</mi></mrow></msub><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>+</mo><mi>γ</mi><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><msup><mi>a</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></munder><mi>Q</mi><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo separator="true">,</mo><msup><mi>a</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi>Q</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Q(s, a) \leftarrow Q(s, a) + \alpha(r_{sa}(s^{\prime}) + \gamma \max_{a'} Q(s', a') - Q(s, a))</annotation></semantics></math></span>
+</p><div class="code-container">
+
+<pre><code class="language-python">def update (self, state, action, nextState, reward: float):
+    """
+    The parent class calls this to observe a
+    state =&gt; action =&gt; nextState and reward transition.
+    You should do your Q-Value update here
+
+    NOTE: You should never call this function,
+    it will be called on your behalf.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                        </li>
+                    </ul>
+                    <p>是时候回到我们的吃豆人了! 运行下面的指令,吃豆人将训练2000次以学习位置和动作的价值,在最后10次利用其学到的策略进行可视化演示:</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -p PacmanQAgent -x 2000 -n 2010 -l smallGrid</code></pre>
+                    </div>
+                    <p>如果你的方法正确,你应当观察到至少8/10次的获胜情况。</p>
+
+                    <h2 id="section-7">题目4（附加题）： 深度强化学习-DQN </h2>
+                    <div class="notice">
+                      <p>本题不额外占分，仅供有兴趣地同学探索。如果你成功解决，我们鼓励你在实验报告中体现。</p>
+                    </div>
+                    <p>当环境状态非常复杂或维度过高时,传统的Q-Learning方法因其依赖于庞大的Q-Table而面临巨大的内存挑战。此时我们可以利用神经网络来拟合整个Q-Table,即深度强化学习(DQN)。</p>
+                    <p>具体来说,你需要在 <code>model.py</code> 中实现 <code>DeepQNetwork</code>,这是一个神经网络,用于预测给定状态下所有可能动作的Q值。</p>
+                    <p>你需要实现如下函数:</p>
+                    <ul>
+                        <li>
+                            <p><code>__init__</code>: 在这里初始化神经网络的所有参数。你还必须初始化以下变量:</p>
+                            <ul>
+                                <li><code>self.parameters</code>: 一个包含你所有参数的列表,按前向传播的顺序排列(仅限原始版本项目)。</li>
+                                <li><code>self.learning_rate</code>: 用于 <code>gradient_update()</code>。</li>
+                                <li><code>self.numTrainingGames</code>: 吃豆人用来收集转换数据并学习Q值的游戏次数;注意这个值应该大于1000。</li>
+                                <li><code>self.batch_size</code>: 模型每次梯度更新应使用的转换数据数量。</li>
+                            </ul>
+                        </li>
+                        <li><code>get_loss()</code>: 返回预测的Q值(你的网络输出)和Q_targets (你将视为真实值)之间的平方损失。</li>
+                        <li><code>run() / forward()</code>: 返回Q网络前向传播的结果。(输出应该是一个大小为(batch_size, num_actions)的向量)。</li>
+                        <li><code>gradient_update()</code>: 遍历 <code>self.parameters</code> 并根据计算出的梯度更新每个参数。此函数只应为每个参数执行单次梯度更新。(我们建议使用 Adam 优化器更新梯度)。</li>
+                    </ul>
+                    <p>运行下面的指令,训练你设计的神经网络,并在最后进行10次可视化测试。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python autograder.py -q q7</code></pre>
+                    </div>
+                    <p>如果你的方法正确,你应当观察到至少8/10次的获胜情况。</p>
+
+                    <h2 id="section-8">代码提交与评分</h2>
+                    <p>请你打包提交<b>valueIterationAgents.py、analysis.py和qlearningAgents.py</b>代码文件(对于完成探索题的同学，可以额外提交model.py),并提交一份pdf或markdown格式的报告。最终提交的压缩包需要命名为"学号_姓名.zip"。请严格按照如下参考文件格式提交。<b>如因格式不合规导致无法评阅或漏评后果自负。</b></p>
+
+                    <div class="text-tree-container">
+<pre>
+                    <strong>学号_姓名.zip</strong>
+                    │
+                    ├── valueIterationAgents.py
+                    ├── analysis.py
+                    ├── qlearningAgents.py
+                    ├── 报告.pdf / 报告.md
+                    └── model.py (可选)
+                    </pre>
+                    <p>你可以多次提交，但请确保提交的文件名与之前的一致。我们会以最后一次提交的文件为准进行评阅。</p>
+
+                    <p>请注意，不要修改<b>代码文件内其它无关的部分</b>，否则可能无法正常获得本次项目的分数。</p>
+
+                    </div>
+
+                    <h2 id="section-9">学术诚信</h2>
+                    <p>我们会将你的代码与课堂上其他提交的代码进行逻辑查重。如果你拷贝了别人的代码,并做一些微小的修改,我们会很容易发现,请不要尝试。我们相信你们会独立完成作业。</p>
+
+                    <h2 id="section-10">致谢</h2>
+                    <p>本次项目相关代码基于UC Berkeley CS188课程改写。所有使用及改写均遵循相关协议。感谢他们为社区做出的贡献。</p>
+                </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=fall2025#assignments">← 2025 秋季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

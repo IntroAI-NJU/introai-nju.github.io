@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 4 · 马里奥与深度强化学习 · 2026 春季 · 南京大学人工智能导论</title>
+  <meta name="description" content="实现深度 Q 网络（DQN），让智能体根据游戏画面学习如何行动。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=sp2026#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=sp2026#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 4</span><span>2026 春季</span><span>2026.06.07 截止</span></div>
+      <h1>马里奥与深度强化学习</h1>
+      <p>实现深度 Q 网络（DQN），让智能体根据游戏画面学习如何行动。</p>
+      <div class="downloads"><a class="download" href="files/Mario-RL.zip" download><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg>Mario-RL.zip</a></div>
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">简介</a>
+<a href="#section-2" class="level-3">你需要编辑的文件</a>
+<a href="#section-3" class="level-3">你可能需要阅读的文件</a>
+<a href="#section-4" class="level-2">题目：DQN 方法</a>
+<a href="#section-5" class="level-2">实验报告要求</a>
+<a href="#section-6" class="level-2">代码提交与评分</a>
+<a href="#section-7" class="level-2">学术诚信</a>
+      </nav>
+      <article>
+
+                    <p><img alt="Mario" src="staff/mario.png"></p>
+
+                    <h2 id="section-1">简介</h2>
+                    <p>在这个项目中，我们将实现深度强化学习中的 DQN，并将其应用到 OpenAI Gym 下的马里奥场景中。</p>
+                    本次作业所需的文件为：<a href="files/Mario-RL.zip" download>Mario-RL.zip</a>
+
+                    <h3 id="section-2">你需要编辑的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>agent.py</code></td><td>用于实现马里奥场景下的 DQN 智能体</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 id="section-3">你可能需要阅读的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>main.py</code></td><td>训练入口</td></tr>
+                            <tr><td><code>neural.py</code></td><td>定义 Q 网络 <code>MarioNet</code></td></tr>
+                            <tr><td><code>wrappers.py</code></td><td>环境预处理，包括灰度化、缩放、跳帧、堆叠帧</td></tr>
+                            <tr><td><code>metrics.py</code></td><td>记录训练过程中的 reward、loss、Q value 等指标</td></tr>
+                            <tr><td><code>README.md</code></td><td>框架代码运行说明</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h2 id="section-4">题目：DQN 方法</h2>
+                    <p>在本题中，你需要在 <code>agent.py</code> 中实现 DQN 所需的核心函数，使得马里奥智能体能够在像素场景下进行训练。</p>
+                    <p>请按如下步骤在 <code>agent.py</code> 文件中补全 DQN 智能体：</p>
+                    <ul>
+                        <li>
+                            <p><code>td_estimate(state, action)</code>：根据 online 网络给出的 Q 值，返回当前 batch 中对应动作的 <code>Q(s,a)</code>。</p>
+                            <div class="code-container">
+
+<pre><code class="language-python">def td_estimate(self, state, action):
+    """
+    Return the TD estimate Q_online(s, a).
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                            <p>提示：</p>
+                            <ul>
+                                <li>用 <strong>online</strong> 网络算 Q 值：<code>current_q_values = self.net(state, model="online")</code>，形状 <code>[batch_size, action_dim]</code>。</li>
+                                <li>按 <code>action</code> 取对应分数：<code>current_q = current_q_values[np.arange(0, self.batch_size), action]</code>，再 return。</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <p><code>td_target(reward, next_state, done)</code>：根据 DQN 的目标公式，返回当前 batch 的 TD target。</p>
+                            <div class="code-container">
+
+<pre><code class="language-python">@torch.no_grad()
+def td_target(self, reward, next_state, done):
+    """
+    Return the TD target.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                            <p>提示：</p>
+                            <ul>
+                                <li>结束了只要 <code>reward</code>；没结束加 <code>reward + gamma × 下一状态最高分</code>。</li>
+                                <li>用 <strong>target</strong> 网络：<code>next_q_values = self.net(next_state, model="target")</code>，<code>next_q = next_q_values.max(dim=1)[0]</code>。</li>
+                                <li><code>return (reward + (1 - done.float()) * self.gamma * next_q).float()</code></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <p><code>update_Q_online(td_estimate, td_target)</code>：根据 TD estimate 和 TD target 计算损失，并对 online 网络完成一次参数更新。</p>
+                            <div class="code-container">
+
+<pre><code class="language-python">def update_Q_online(self, td_estimate, td_target):
+    """
+    Update the online network once.
+    """
+    "*** YOUR CODE HERE ***"</code></pre>
+                            </div>
+                            <p>提示：算 loss，再按 <code>loss_fn → zero_grad → backward → step</code> 更新，最后 <code>return loss.item()</code>。</p>
+                        </li>
+                    </ul>
+                    <p>当你实现好后，可以使用下面的命令验证 DQN 是否能够运行：</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">python main.py --episodes 100 --gpu 0</code></pre>
+                    </div>
+                    <p>如果有多张 GPU，可以将 <code>--gpu 0</code> 改成对应的卡号。</p>
+
+                    <h2 id="section-5">实验报告要求</h2>
+                    <p>请在实验报告中简单说明以下内容：</p>
+                    <ol>
+                        <li>你补全了 <code>agent.py</code> 中哪些函数。</li>
+                        <li>DQN 的 TD target 是如何计算的。</li>
+                        <li>你的程序是否成功运行，训练输出结果如何。</li>
+                        <li>长周期训练与收敛分析（重点）：马里奥任务通常需要较长训练周期，建议进行上万 episode（如 10000+）训练；请结合 reward / loss / Q value 曲线，分析是否出现收敛趋势，并说明阶段性现象。</li>
+                    </ol>
+
+                    <h2 id="section-6">代码提交与评分</h2>
+                    <p>请你打包提交 <code>agent.py</code> 代码文件，并提交一份 <code>pdf</code> 或 <code>markdown</code> 格式的报告。最终提交的压缩包需要命名为 <code>"学号_姓名.zip"</code>。请严格按照如下格式提交。</p>
+
+                    <div class="text-tree-container">
+<pre>
+<strong>学号_姓名.zip</strong>
+│
+├── main.py
+├── agent.py
+├── neural.py
+├── wrappers.py
+├── metrics.py
+└── 报告.pdf / 报告.md
+                    </pre>
+                    </div>
+
+                    <p>评分标准如下：</p>
+                    <ul>
+                        <li>环境运行与代码结构：20 分</li>
+                        <li>DQN 实现：50 分</li>
+                        <li>实验报告：15 分</li>
+                        <li>代码规范：5 分</li>
+                        <li>拔高部分（长周期训练与收敛分析）：10 分</li>
+                    </ul>
+
+                    <p>其中：</p>
+                    <ul>
+                        <li>DQN 实现主要考察 <code>td_estimate</code>、DQN 的 <code>td_target</code> 和参数更新过程</li>
+                        <li>拔高部分为重点考察项：马里奥任务通常需要长周期训练，建议至少进行上万 episode（10000+）训练</li>
+                        <li>需基于 reward / loss / Q value 的整体趋势判断是否收敛，并在报告中给出阶段性分析与结论</li>
+                        <li>只要代码能够正常运行，并完成 DQN 的核心逻辑，即可获得大部分分数</li>
+                    </ul>
+
+                    <h2 id="section-7">学术诚信</h2>
+                    <p>我们会将你的代码与其他提交进行逻辑查重。请独立完成作业，不要直接拷贝他人代码。</p>
+                </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=sp2026#assignments">← 2026 春季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

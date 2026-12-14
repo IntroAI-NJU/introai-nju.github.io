@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 5 · 大语言模型与提示词工程 · 2025 秋季 · 南京大学人工智能导论</title>
+  <meta name="description" content="设计提示词，让通义千问根据迷宫状态决定吃豆人的下一步行动。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=fall2025#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=fall2025#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 5</span><span>2025 秋季</span><span>2025.12.14 截止</span></div>
+      <h1>大语言模型与提示词工程</h1>
+      <p>设计提示词，让通义千问根据迷宫状态决定吃豆人的下一步行动。</p>
+      <div class="downloads"><a class="download" href="files/lab5_stu.zip" download><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg>lab5_stu.zip</a></div>
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">简介</a>
+<a href="#section-2" class="level-3">你需要编辑的文件</a>
+<a href="#section-3" class="level-3">环境准备</a>
+<a href="#section-4" class="level-2">环境变量配置</a>
+<a href="#section-5" class="level-3">1. 获取 API Key</a>
+<a href="#section-6" class="level-3">2. 设置环境变量</a>
+<a href="#section-7" class="level-2">任务</a>
+<a href="#section-8" class="level-2">代码提交与评分</a>
+<a href="#section-9" class="level-2">致谢</a>
+      </nav>
+      <article>
+
+                    <p><img alt="Pacman in a maze" src="staff/prompt.png"></p>
+
+                    <h2 id="section-1">简介</h2>
+                    <p>在过去的吃豆人项目中, 我们设计了搜索算法让智能体找到出口, 利用强化学习让智能体逃避Ghost并完成目标。时至今日,大语言模型已经融入了我们的生活。</p>
+                    <p>在这一节中, 我们将尝试调用 <strong>阿里云百炼 </strong> 平台上的 <strong>通义千问系列</strong> 模型, 让它作为吃豆人的“大脑”来帮我们完成每一个动作的决策。</p>
+                    <p><strong>注意：</strong>本项目的目的不是编写复杂的算法, 而是学习如何通过提示词提升模型的能力。你将通过设计提示 (Prompt), 引导LLM成为一个出色的吃豆人玩家。这就是提示词工程 (Prompt Engineering)。</p>
+
+                    本次作业所需的文件为：<a href="files/lab5_stu.zip">lab5_stu.zip</a>
+
+                    <h3 id="section-2">你需要编辑的文件</h3>
+                    <table>
+                        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>llmAgents.py</code></td><td>大语言模型智能体的主要代码。你需要在此处编写Prompt。</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 id="section-3">环境准备</h3>
+                    <p>为了运行阿里云 Qwen 模型，你需要配置Python环境并安装相关依赖库。</p>
+                    <div class="code-container">
+
+<pre><code class="language-bash">conda create -name pacman python=3.11
+pip install numpy pygame openai pycryptodome
+conda activate pacman</code></pre>
+                    </div>
+
+                    <h2 id="section-4">环境变量配置</h2>
+                    <p>为了防止 API Key 泄露，我们通过环境变量来安全地读取Key，而不是将其直接写在代码里。</p>
+
+                    <h3 id="section-5">1. 获取 API Key</h3>
+                    <p>请前往 <a href="https://bailian.console.aliyun.com/" target="_blank" rel="noopener noreferrer">阿里云百炼控制台</a> 注册并获取 API Key。对注册六个月以内的用户，该平台为大多数模型提供免费额度（详见 <a href="https://help.aliyun.com/zh/model-studio/models" target="_blank" rel="noopener noreferrer">模型列表</a>），因此理论上你无需充值。</p>
+                    <p>为了平衡响应速度和推理能力，本次作业代码默认配置使用 <code>qwen-turbo</code> 模型。你也可以在代码中自行修改为其他模型进行尝试。</p>
+
+                    <h3 id="section-6">2. 设置环境变量</h3>
+                    <p>在你的终端中执行以下命令。请将 <code>sk-xxx</code> 替换为你的真实 Key，<code>YOUR_ID</code> 替换为你的学号。学号仅用于日志文件命名。</p>
+
+                    <h4>Windows (PowerShell)</h4>
+                    <div class="code-container">
+
+<pre><code class="language-powershell">$env:DASHSCOPE_API_KEY="sk-123456..."
+$env:STUDENT_ID="221220000"</code></pre>
+                    </div>
+
+                    <h4>Windows (CMD)</h4>
+                    <div class="code-container">
+
+<pre><code class="language-batch">set DASHSCOPE_API_KEY=sk-123456...
+set STUDENT_ID=221220000</code></pre>
+                    </div>
+
+                    <h4>macOS / Linux</h4>
+                    <div class="code-container">
+
+<pre><code class="language-bash">export DASHSCOPE_API_KEY=sk-123456...
+export STUDENT_ID=221220000</code></pre>
+                    </div>
+
+                    <div class="notice">
+                        <p><strong>注意：</strong> 每次关闭终端后环境变量会失效。下次重新打开终端运行代码前，需要再次执行上述命令。</p>
+                    </div>
+
+                    <h2 id="section-7">任务</h2>
+                    <p>本次作业的核心任务是完成 <code>llmAgents.py</code> 中的 <code>createPrompt</code> 函数。</p>请注意，为了保证程序能够正确提取动作并执行，代码末尾拼接了控制模型输出格式的 <code>format_prompt</code>，<strong>请不要修改该部分</strong>。
+
+                    <p>在编写 Prompt 时，你可以部分或全部使用以下与当前游戏状态相关的变量,我们已通过<code>get_game_data</code> 函数提取为列表：</p>
+                    <ul>
+                        <li><code>layout_list</code>: 地图布局列表，例如 <code>["(0,0)=Wall", "(1,0)=Pacman"...]</code></li>
+                        <li><code>pacman_pos</code>: 吃豆人当前坐标 <code>[x, y]</code></li>
+                        <li><code>ghost_pos</code>: 所有鬼魂的坐标列表 <code>[[x, y], ...]</code></li>
+                        <li><code>score</code>: 当前得分</li>
+                        <li><code>food_count</code>: 剩余豆子数量</li>
+                        <li><code>legal_actions</code>: 当前合法的移动方向 <code>['North', 'South', ...]</code></li>
+                    </ul>
+
+                    <div class="code-container">
+
+<pre><code class="language-python">    def createPrompt(self,state):
+        """&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        --- DETAILS OF game_data---
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        1. layout_list: (List of Strings) ["(0,0)=Wall", "(1,0)=Pacman"...]
+        2. pacman_pos: (List of Integers) [x, y]
+        3. ghost_pos: (List of Lists) [[x, y], [x, y]]
+        4. score: (Integer)
+        5. food_count: (Integer)
+        6. legal_actions: (List of Strings) ['North', 'South', ...]
+
+        --- SUGGESTED BASIC PROMPT STRUCTURE ---
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        1. Role &amp; Goal: "You are Pacman. Eat food and avoid ghosts."
+        2. State Analysis: "Analyze the game state provided above."
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        --DO NOT MODIFY THE format_prompt--
+        """
+        game_data = self.get_game_data(state)
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        prompt = f"""
+        "*** YOUR PROMPT HERE ***"&#32;
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        """
+&#32;&#32;&#32;&#32;&#32;
+                        </code></pre>
+                    </div>
+                       当你完成后,运行下面的指令来测试你的prompt效果,你应该看到控制台打印出蓝色的发送内容和红色的模型回复。程序会在 <code>log/</code> 目录下自动生成以你的学号结尾的日志文件。最终, 你应当能观察到吃豆人最终赢得了胜利。
+                    <div class="code-container">
+
+<pre><code class="language-bash">python pacman.py -l smallGrid -p LLMPacmanAgent -g DirectionalGhost -k 1</code></pre>
+                    </div>
+                    <p></p>
+                    <div class="notice">
+                      <p><strong>Tips:</strong></p>
+                      <p>如果你多次尝试依然失败,可能需要自行查阅并尝试以下 Prompt Engineering 相关的技术：</p>
+                      <ul>
+                          <li><strong>CoT (Chain of Thought):</strong> 要求模型在给出动作前，先输出它的思考过程</li>
+                          <li><strong>ToT (Tree of Thoughts):</strong> 让模型模拟不同方向的后果，进行自我评估后再做决定。</li>
+                          <li><strong>Role Playing:</strong> 明确设定模型的身份设定。</li>
+                      </ul>
+                    </div>
+
+                    <h2 id="section-8">代码提交与评分</h2>
+
+                    <p>请你打包提交 <code>llmAgents.py</code> 和 <code>log/</code> 文件夹下的<b>一份</b>日志文件。确保日志文件以你的学号结尾。请注意：由于大语言模型的输出不可复现，我们可能会参考日志文件进行评分。最终提交的压缩包需要命名为"学号_姓名.zip"。</p>
+
+                    <div class="text-tree-container">
+<pre>
+                    <strong>学号_姓名.zip</strong>
+                    │
+                    ├── llmAgents.py
+                    └── YYYYMMDD-HHMMSS_学号.log
+                    </pre>
+                    </div>
+
+                    <h2 id="section-9">致谢</h2>
+                    <p>本次项目相关代码基于UC Berkeley CS188课程改写。所有使用及改写均遵循相关协议。感谢他们为社区做出的贡献。</p>
+                </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=fall2025#assignments">← 2025 秋季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

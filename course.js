@@ -8,10 +8,13 @@ const switcher = $('#switch');
 const menu = $('#menu');
 let term, course, page;
 
-const resource = path => /^https?:/.test(path) ? path : archive + term + '/' + path;
+function resource(path) {
+  if (/^https?:/.test(path)) return path;
+  return course.downloads?.[path] ?? term + '/' + path;
+}
 const external = (url, text, cls = '', title = '') =>
   `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}"${title ? ` aria-label="${title}" title="${title}"` : ''}>${text}</a>`;
-const slide = n => course.slides[n] || resource(`slides/lec${n}.pdf`);
+const slide = n => resource(`slides/lec${course.slides?.[n] ?? n}.pdf`);
 const hw = n => resource(`files/${course.hwPrefix}-${n}.pdf`);
 const project = n => resource(`project${n}.html`);
 const pad = n => String(n).padStart(2, '0');
@@ -113,18 +116,27 @@ function assignments() {
 }
 
 function assessment() {
-  main.innerHTML = `<div class="section-bar">${heading('课程考核')}
-    ${external(resource('exam.html'),'完整考核说明'+icon('out'),'outline')}</div>
+  const directions = course.topics?.map(({title, prompt, links}, i) => `
+    <li>
+      <h4><span>${pad(i+1)}</span>${title}</h4>
+      <div>
+        <p>${prompt}</p>
+        <div class="link-line">${links.map(([text, url]) => external(url,text+icon('out'),'action')).join('')}</div>
+      </div>
+    </li>`).join('');
+  main.innerHTML = `<div class="section-bar">${heading('课程考核')}</div>
     <div class="paper article">
       <h3>成绩构成</h3>
       <p>本学期不设期中和期末考试。课堂问答可获额外加分，最多 3 分。</p>
       <div class="grade"><strong>平时作业　60%</strong><strong>课程设计　40%</strong></div>
       <p>平时作业包括<a class="action" href="#assignments">理论作业与编程实验</a>，课程设计由学生${course.design}。</p>
       <h3>课程设计</h3><p>${course.brief}</p>
-      ${course.topics ? `<ul class="topics">${course.topics.map(x=>'<li>'+x+'</li>').join('')}</ul>
-      ${external(resource('exam.html'),'查看候选方向、数据集和参考文献'+icon('out'),'action')}` : ''}
+      ${directions ? `<p>可以使用 AI 辅助检索和阅读论文、构思方案、编写代码与开展实验。报告格式可参考
+      ${external('https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip','NeurIPS 论文模板'+icon('download'),'action')}。</p>
+      <h3>候选方向与参考资料</h3>
+      <ol class="topics">${directions}</ol>` : ''}
       <h3>学术诚信</h3>
-      <p>可以和同学讨论。署名的工作须由本人完成，使用关键公开资料时请明确引用。抄袭者和被抄袭者的成绩都会被取消，请妥善保管自己的作业。</p>
+      <p>可以和同学讨论。署名的工作须由本人完成，使用关键公开资料时请明确引用。直接复制或仅稍作改写他人文本均属于剽窃。抄袭者和被抄袭者的成绩都会被取消，请妥善保管自己的作业。</p>
     </div>`;
 }
 
@@ -133,8 +145,7 @@ function team() {
     `<button type="button" class="portrait" aria-label="查看${name}的照片" aria-haspopup="dialog">
        <img src="images/team/${portraits[name]}.webp" alt="${name}">
      </button>` : '';
-  main.innerHTML = `<div class="section-bar">${heading('教学团队')}
-    ${external(resource('staff.html'),'成员介绍与联系方式'+icon('out'),'outline')}</div>
+  main.innerHTML = `<div class="section-bar">${heading('教学团队')}</div>
     <div class="paper article">
       <div class="staff">
         <section>
@@ -145,7 +156,7 @@ function team() {
               <h4>郭兰哲 <small lang="en">Lan-Zhe Guo</small></h4>
               <p>南京大学智能科学与技术学院</p>
               <div class="contacts">
-                ${external('https://www.lamda.nju.edu.cn/guolz','教师主页'+icon('out'),'action')}
+                ${external('https://guolz1996.github.io/','教师主页'+icon('out'),'action')}
                 <a class="action" href="mailto:guolz@nju.edu.cn">${icon('mail')}guolz@nju.edu.cn</a>
               </div>
             </div>
@@ -153,12 +164,15 @@ function team() {
         </section>
         <section>
           <h3>助教</h3>
-          <ul class="people">${course.assistants.map(name =>
-            `<li>${portrait(name)}<span>${name}</span></li>`).join('')}</ul>
+          <ul class="people">${course.assistants.map(({name, year, email}) =>
+            `<li>${portrait(name)}
+              <div>${name}<small>${year}</small></div>
+              <a href="mailto:${email}" class="action" aria-label="给${name}发邮件">${icon('mail')}邮箱</a>
+            </li>`).join('')}</ul>
         </section>
       </div>
       <h3>答疑与交流</h3>
-      <p>每周开放交流时间，欢迎讨论课程、学业和生活中的问题。请提前邮件预约${term==='sp2026'?'线上会议':''}。</p>
+      <p>郭兰哲老师的办公室位于南雍楼东 523。每周开放交流时间，欢迎讨论课程、学业和生活中的问题。请提前邮件预约${term==='sp2026'?'线上会议':''}。</p>
     </div>
     <dialog id="photo-view" aria-labelledby="photo-name">
       <div><strong id="photo-name"></strong><button type="button" aria-label="关闭照片" autofocus>${icon('close')}</button></div>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验 2 · 五子棋 AI · 2025 秋季 · 南京大学人工智能导论</title>
+  <meta name="description" content="实现基于搜索的五子棋智能体，在给定的棋盘环境中与对手对弈。">
+  <link rel="icon" type="image/svg+xml" href="../images/robot.svg">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="../lab.css">
+  <script defer src="../lab.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">跳至实验说明</a>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="../index.html?term=fall2025#calendar" class="brand" aria-label="IntroAI 课程主页">
+        <img src="../images/robot.svg" width="41" height="39" alt="">
+        <span>Intro<span>AI</span></span>
+      </a>
+      <a class="back" href="../index.html?term=fall2025#assignments">← 返回作业与实验</a>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section class="lab-header">
+      <div class="meta"><span class="chip green">实验 2</span><span>2025 秋季</span><span>2025.10.09 截止</span></div>
+      <h1>五子棋 AI</h1>
+      <p>实现基于搜索的五子棋智能体，在给定的棋盘环境中与对手对弈。</p>
+      <div class="downloads"><a class="download" href="files/lab2-stu.zip" download><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg>lab2-stu.zip</a></div>
+    </section>
+    <div class="layout">
+      <nav aria-label="实验目录"><strong>实验目录</strong>
+        <a href="#section-1" class="level-2">实验环境</a>
+<a href="#section-2" class="level-3">运行游戏环境</a>
+<a href="#section-3" class="level-2">实现要求</a>
+<a href="#section-4" class="level-2">思路提示</a>
+<a href="#section-5" class="level-2">提交要求</a>
+<a href="#section-6" class="level-2">学术诚信</a>
+      </nav>
+      <article>
+
+                    <p><img alt="Pacman in a maze" src="staff/chess.png"></p>
+
+                    <p>本次实验中, 你将要实现一个基于搜索的五子棋AI, 并且能够在提供的环境中进行对弈.</p>
+
+                     本次作业所需的文件为：<a href="files/lab2-stu.zip">lab2-stu.zip</a>
+
+                    <p>本次实验中包含以下几个文件:</p>
+
+                    <div class="code-container">
+
+<pre><code class="language-bash">lab2-stu/
+├── gomoku.py  # 包含五子棋的环境
+├── agent.py   # 所有五子棋AI的基类, 实现了一个随机下棋的算法
+├── STU_ID.py  # 你需要创建的文件, 在其中实现你的算法
+└── human.py   # 实现了一个由人类下棋的接口</code></pre>
+                    </div>
+
+                    <h2 id="section-1">实验环境</h2>
+
+                    <p>在 <code>gomoku.py</code> 中实现了一个五子棋的游戏逻辑, 实现了游戏胜利的判断, 棋盘(11×11)的维护等简单功能. 你实现的搜索算法的
+                        <code>make_move</code> 方法会在这个文件中被调用, 返回下一步下棋的位置 <code>(x, y)</code>.</p>
+
+                    <div class="notice">
+                        <p><strong>注意：</strong>在本次实验中, 你不应该修改该文件中的内容, 除了替换游戏中使用的AI.</p>
+                    </div>
+
+                    <h3 id="section-2">运行游戏环境</h3>
+
+                    <p>本次实验中的游戏环境在 <code>gomoku.py</code> 中, 运行方式:</p>
+
+                    <div class="code-container">
+
+<pre><code class="language-bash">python gomoku.py -m human # 这样可以和你实现的Agent对战</code></pre>
+                    </div>
+
+                    <p>运行测试程序可以使用以下命令行参数:</p>
+                    <ul>
+                        <li><code>method</code>: 与默认搜索算法对战的算法. 这里需要写文件的名称, 比如 <code>-m human</code> 就会使用
+                            <code>human.py</code> 中实现的算法与 <code>gomoku.py</code> 中设置的默认算法对战. 默认算法的修改方式在后文中会提到.</li>
+                        <li><code>size</code>: 棋盘的尺寸, 默认是11. 一般情况下不需要设置.</li>
+                    </ul>
+
+                    <p><code>gomoku.py</code> 中默认使用 <code>Agent</code> 作为AI, 在你实现好你的算法后, 只需要修改 <code>gomoku.py</code> 的
+                        <code>main</code> 函数中的</p>
+
+                    <div class="code-container">
+
+<pre><code class="language-python">def main():
+    ...
+    from agent import Agent as A1  # TODO: fill in the name of your file
+    ...</code></pre>
+                    </div>
+
+                    <p>修改为你实现的算法即可.</p>
+
+                    <h2 id="section-3">实现要求</h2>
+
+                    <p>在本次实验中, 你需要实现一个基于搜索的五子棋AI算法, 并且有以下要求:</p>
+                    <ul>
+                        <li>你需要实现一个叫做 <code>Search</code> 的类, 并在其中实现你的搜索算法</li>
+                        <li>你实现是 <code>Search</code> 类必须继承自 <code>Agent</code> 类(在 <code>agent.py</code> 中)</li>
+                        <li>你需要重写 <code>Search</code> 类的 <code>make_move</code> 方法, 其接受一个棋盘作为输入, 输出一个元组
+                            <code>(x, y)</code> 代表下棋的位置.</li>
+                        <li>你的算法不应该调用除了 <code>numpy</code> 之外的任何库</li>
+                        <li>你的算法每一步搜索时间不应该长于<strong>一分钟</strong></li>
+                        <li>不要做并行搜索(毕竟写并发代码挺麻烦的, 且并不是这门课的重点)</li>
+                    </ul>
+
+                    <h2 id="section-4">思路提示</h2>
+
+                    <p>五子棋AI的设计应该分为两部分, 搜索算法的设计以及评估函数的设计:</p>
+
+                    <ul>
+                        <li>五子棋本质是一个零和博弈游戏, 而五子棋AI则是一个决策树搜索问题. 显然, 遍历整个决策树不切实际的, 因此, 如何搜索, 搜索多深就是这次作业中同学们需要解决的核心问题.</li>
+                        <li>在搜索出某个局面时, 如何判断这个局面的价值是一个值得研究的问题. 同学们最直观的想法通常已经足够有效, 但也有一些更加复杂的评估函数值得去探索.</li>
+                    </ul>
+
+                    <h2 id="section-5">提交要求</h2>
+
+                    <p>你只需要创建 <code>STU_ID.py</code> 并在其中完成你的算法实现, 提交时也只需提交这个文件. <strong>不要修改 <code>gomoku.py</code>
+                            中的内容, 除了设置 <code>gomoku.py</code> 中的默认算法</strong>.</p>
+
+                    <blockquote>
+                        <p>例如学号为240000001的同学只需要完成 <code>240000001.py</code> 并提交即可.</p>
+                    </blockquote>
+
+                    <p>提交的文件命名为“学号.py”。</p><div class="notice">
+                        <p><strong>Bonus</strong>: 本次作业提供一个额外的五子棋对战平台, 不强制提交. 该平台采用打擂台的方式计算排名, 最后前10名有适当加分. 该平台主要用途是娱乐,
+                            不必太过认真, 加分也只有一点点啦~</p>
+                    </div>
+
+                    <h2 id="section-6">学术诚信</h2>
+
+                    <p>我们会将你的代码与课堂上其他提交的代码进行逻辑查重. 如果你拷贝了别人的代码, 并做一些微小的修改, 我们会很容易发现, 请不要尝试. 我们相信你们会独立完成作业.</p>
+                </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a href="../index.html?term=fall2025#assignments">← 2025 秋季 · 作业与实验</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
